@@ -940,6 +940,17 @@ test("touch controls expose their pressed state", () => {
   listeners.get("pointerup")(event);
   assert.equal(input.left, false);
   assert.equal(attributes.get("aria-pressed"), "false");
+  const second = { ...event, pointerId: 2 };
+  listeners.get("pointerdown")(event);
+  listeners.get("pointerdown")(second);
+  listeners.get("pointercancel")(event);
+  assert.equal(input.left, true);
+  assert.equal(attributes.get("aria-pressed"), "true");
+  listeners.get("lostpointercapture")(second);
+  assert.equal(input.left, false);
+  listeners.get("pointerdown")(event);
+  input.reset();
+  assert.equal(attributes.get("aria-pressed"), "false");
 });
 
 test("releasing one movement key keeps its held alias active", () => {

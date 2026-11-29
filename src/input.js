@@ -6,6 +6,7 @@ export class InputController {
     this.right = false;
     this.jumpBufferRemaining = 0;
     this.heldMovement = new Set();
+    this.touchResetters = [];
   }
 
   get hasBufferedJump() {
@@ -26,6 +27,7 @@ export class InputController {
 
   reset() {
     this.heldMovement.clear();
+    this.touchResetters.forEach((clear) => clear());
     this.left = false;
     this.right = false;
     this.jumpBufferRemaining = 0;
@@ -72,9 +74,16 @@ export class InputController {
 
     touchControls.forEach((button) => {
       const control = button.dataset.control;
+      const pointers = new Set();
       button.setAttribute("aria-pressed", "false");
+      this.touchResetters.push(() => {
+        pointers.clear();
+        button.setAttribute("aria-pressed", "false");
+      });
       const press = (event) => {
         event.preventDefault();
+        if (pointers.has(event.pointerId)) return;
+        pointers.add(event.pointerId);
         button.setPointerCapture?.(event.pointerId);
         button.setAttribute("aria-pressed", "true");
         if (control === "left" || control === "right") {
@@ -84,6 +93,7 @@ export class InputController {
         if (control === "jump") this.queueJump();
       };
       const release = (event) => {
+        if (!pointers.delete(event.pointerId) || pointers.size > 0) return;
         event.preventDefault();
         button.setAttribute("aria-pressed", "false");
         if (this.heldMovement.delete(`touch-${control}`)) this.updateMovement();
@@ -91,7 +101,10 @@ export class InputController {
       button.addEventListener("pointerdown", press);
       button.addEventListener("pointerup", release);
       button.addEventListener("pointercancel", release);
-      button.addEventListener("pointerleave", release);
+      button.addEventListener("lostpointercapture", release);
+      button.addEventListener("pointerleave", (event) => {
+        if (!button.hasPointerCapture?.(event.pointerId)) release(event);
+      });
     });
   }
 }

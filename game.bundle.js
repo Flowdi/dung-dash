@@ -83,6 +83,7 @@
       this.right = false;
       this.jumpBufferRemaining = 0;
       this.heldMovement = /* @__PURE__ */ new Set();
+      this.touchResetters = [];
     }
     get hasBufferedJump() {
       return this.jumpBufferRemaining > 0;
@@ -98,6 +99,7 @@
     }
     reset() {
       this.heldMovement.clear();
+      this.touchResetters.forEach((clear) => clear());
       this.left = false;
       this.right = false;
       this.jumpBufferRemaining = 0;
@@ -150,10 +152,17 @@
       windowObject.addEventListener("blur", () => this.reset());
       touchControls.forEach((button) => {
         const control = button.dataset.control;
+        const pointers = /* @__PURE__ */ new Set();
         button.setAttribute("aria-pressed", "false");
+        this.touchResetters.push(() => {
+          pointers.clear();
+          button.setAttribute("aria-pressed", "false");
+        });
         const press = (event) => {
           var _a;
           event.preventDefault();
+          if (pointers.has(event.pointerId)) return;
+          pointers.add(event.pointerId);
           (_a = button.setPointerCapture) == null ? void 0 : _a.call(button, event.pointerId);
           button.setAttribute("aria-pressed", "true");
           if (control === "left" || control === "right") {
@@ -163,6 +172,7 @@
           if (control === "jump") this.queueJump();
         };
         const release = (event) => {
+          if (!pointers.delete(event.pointerId) || pointers.size > 0) return;
           event.preventDefault();
           button.setAttribute("aria-pressed", "false");
           if (this.heldMovement.delete(`touch-${control}`)) this.updateMovement();
@@ -170,7 +180,11 @@
         button.addEventListener("pointerdown", press);
         button.addEventListener("pointerup", release);
         button.addEventListener("pointercancel", release);
-        button.addEventListener("pointerleave", release);
+        button.addEventListener("lostpointercapture", release);
+        button.addEventListener("pointerleave", (event) => {
+          var _a;
+          if (!((_a = button.hasPointerCapture) == null ? void 0 : _a.call(button, event.pointerId))) release(event);
+        });
       });
     }
   };

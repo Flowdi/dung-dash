@@ -207,6 +207,7 @@ test("pause help lists shortcuts and only offers reachable checkpoint actions", 
 });
 
 test("collection mastery clamps saved values and reports completion", () => {
+  assert.deepEqual(calculateBestCollection(199, 200), { collected: 199, percent: 99, complete: false });
   assert.deepEqual(calculateBestCollection(8, 10), { collected: 8, percent: 80, complete: false });
   assert.deepEqual(calculateBestCollection(15, 10), { collected: 10, percent: 100, complete: true });
 });

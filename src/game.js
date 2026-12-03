@@ -558,9 +558,15 @@ export class Game {
 
   async start() {
     if (this.state !== GameState.READY && this.state !== GameState.ERROR) return;
+    if (this.startButton.disabled) return;
+    const levelId = this.selectedLevelId;
+    const dailyDate = this.activeDailyDate;
     this.startButton.disabled = true;
     try {
       await this.assets.ready;
+      this.selectedLevelId = levelId;
+      this.activeDailyDate = dailyDate;
+      this.progressStore.selectLevel(levelId);
       this.startScreen.style.display = "none";
       this.score.style.display = "block";
       this.reset();
@@ -776,6 +782,8 @@ export class Game {
     try {
       if (this.document.fullscreenElement) await this.document.exitFullscreen();
       else await this.document.documentElement.requestFullscreen();
+    } catch {
+      // Browsers can deny fullscreen. Keep the current mode and sync the control.
     } finally {
       this.updateFullscreenButton();
     }
@@ -916,7 +924,7 @@ export class Game {
       this.showMessage(
         "Pause",
         `${buildPauseSummary(this.level, this.stats)} · ${buildPauseHelp({
-          hasCheckpoint: this.level.checkpoints.some(({ reached }) => reached),
+          hasCheckpoint: this.level.checkpoints.some(({ claimed }) => claimed),
         })}`,
         false
       );

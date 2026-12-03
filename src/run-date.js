@@ -8,6 +8,7 @@ const RUN_DATE_FORMAT = new Intl.DateTimeFormat("de-DE", {
 });
 
 export const formatRunDate = (value) => {
+  if (typeof value !== "string" || !value.trim()) return "";
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? "" : RUN_DATE_FORMAT.format(date);
 };

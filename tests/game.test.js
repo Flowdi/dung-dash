@@ -169,6 +169,8 @@ test("perfect streaks grow, preserve their best and reset on misses", () => {
 });
 
 test("run dates use a compact German history format", () => {
+  assert.equal(formatRunDate(null), "");
+  assert.equal(formatRunDate(undefined), "");
   assert.equal(formatRunDate("2026-11-07T12:30:00.000Z"), "07.11.2026, 13:30");
   assert.equal(formatRunDate("invalid"), "");
 });
@@ -205,6 +207,7 @@ test("pause help lists shortcuts and only offers reachable checkpoint actions", 
 });
 
 test("collection mastery clamps saved values and reports completion", () => {
+  assert.deepEqual(calculateBestCollection(199, 200), { collected: 199, percent: 99, complete: false });
   assert.deepEqual(calculateBestCollection(8, 10), { collected: 8, percent: 80, complete: false });
   assert.deepEqual(calculateBestCollection(15, 10), { collected: 10, percent: 100, complete: true });
 });

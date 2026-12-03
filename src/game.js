@@ -558,9 +558,15 @@ export class Game {
 
   async start() {
     if (this.state !== GameState.READY && this.state !== GameState.ERROR) return;
+    if (this.startButton.disabled) return;
+    const levelId = this.selectedLevelId;
+    const dailyDate = this.activeDailyDate;
     this.startButton.disabled = true;
     try {
       await this.assets.ready;
+      this.selectedLevelId = levelId;
+      this.activeDailyDate = dailyDate;
+      this.progressStore.selectLevel(levelId);
       this.startScreen.style.display = "none";
       this.score.style.display = "block";
       this.reset();

@@ -940,6 +940,30 @@ test("touch controls expose their pressed state", () => {
   listeners.get("pointerup")(event);
   assert.equal(input.left, false);
   assert.equal(attributes.get("aria-pressed"), "false");
+  const second = { ...event, pointerId: 2 };
+  listeners.get("pointerdown")(event);
+  listeners.get("pointerdown")(second);
+  listeners.get("pointercancel")(event);
+  assert.equal(input.left, true);
+  assert.equal(attributes.get("aria-pressed"), "true");
+  listeners.get("lostpointercapture")(second);
+  assert.equal(input.left, false);
+  listeners.get("pointerdown")(event);
+  input.reset();
+  assert.equal(attributes.get("aria-pressed"), "false");
+});
+
+test("releasing one movement key keeps its held alias active", () => {
+  const listeners = new Map();
+  const input = new InputController();
+  input.bind({ addEventListener: (type, fn) => listeners.set(type, fn) });
+  const event = (key) => ({ key, preventDefault() {} });
+  listeners.get("keydown")(event("a"));
+  listeners.get("keydown")(event("ArrowLeft"));
+  listeners.get("keyup")(event("a"));
+  assert.equal(input.left, true);
+  listeners.get("keyup")(event("ArrowLeft"));
+  assert.equal(input.left, false);
 });
 
 test("a running game pauses when its browser tab becomes hidden", () => {

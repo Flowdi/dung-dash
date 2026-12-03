@@ -5,6 +5,8 @@ export class InputController {
     this.left = false;
     this.right = false;
     this.jumpBufferRemaining = 0;
+    this.heldMovement = new Set();
+    this.touchResetters = [];
   }
 
   get hasBufferedJump() {
@@ -24,9 +26,16 @@ export class InputController {
   }
 
   reset() {
+    this.heldMovement.clear();
+    this.touchResetters.forEach((clear) => clear());
     this.left = false;
     this.right = false;
     this.jumpBufferRemaining = 0;
+  }
+
+  updateMovement() {
+    this.left = this.heldMovement.has("arrowleft") || this.heldMovement.has("a") || this.heldMovement.has("touch-left");
+    this.right = this.heldMovement.has("arrowright") || this.heldMovement.has("d") || this.heldMovement.has("touch-right");
   }
 
   bind(windowObject, touchControls = [], {
@@ -41,8 +50,10 @@ export class InputController {
       if (["ArrowLeft", "ArrowRight", "ArrowUp", " ", "Escape"].includes(event.key) || ["a", "d", "w"].includes(key)) {
         event.preventDefault();
       }
-      if (event.key === "ArrowLeft" || key === "a") this.left = true;
-      if (event.key === "ArrowRight" || key === "d") this.right = true;
+      if (["arrowleft", "arrowright", "a", "d"].includes(key)) {
+        this.heldMovement.add(key);
+        this.updateMovement();
+      }
       if (!event.repeat && (event.key === "Escape" || key === "p")) {
         onPause();
       }
@@ -57,32 +68,43 @@ export class InputController {
 
     windowObject.addEventListener("keyup", (event) => {
       const key = event.key.toLowerCase();
-      if (event.key === "ArrowLeft" || key === "a") this.left = false;
-      if (event.key === "ArrowRight" || key === "d") this.right = false;
+      if (this.heldMovement.delete(key)) this.updateMovement();
     });
     windowObject.addEventListener("blur", () => this.reset());
 
     touchControls.forEach((button) => {
       const control = button.dataset.control;
+      const pointers = new Set();
       button.setAttribute("aria-pressed", "false");
+      this.touchResetters.push(() => {
+        pointers.clear();
+        button.setAttribute("aria-pressed", "false");
+      });
       const press = (event) => {
         event.preventDefault();
+        if (pointers.has(event.pointerId)) return;
+        pointers.add(event.pointerId);
         button.setPointerCapture?.(event.pointerId);
         button.setAttribute("aria-pressed", "true");
-        if (control === "left") this.left = true;
-        if (control === "right") this.right = true;
+        if (control === "left" || control === "right") {
+          this.heldMovement.add(`touch-${control}`);
+          this.updateMovement();
+        }
         if (control === "jump") this.queueJump();
       };
       const release = (event) => {
+        if (!pointers.delete(event.pointerId) || pointers.size > 0) return;
         event.preventDefault();
         button.setAttribute("aria-pressed", "false");
-        if (control === "left") this.left = false;
-        if (control === "right") this.right = false;
+        if (this.heldMovement.delete(`touch-${control}`)) this.updateMovement();
       };
       button.addEventListener("pointerdown", press);
       button.addEventListener("pointerup", release);
       button.addEventListener("pointercancel", release);
-      button.addEventListener("pointerleave", release);
+      button.addEventListener("lostpointercapture", release);
+      button.addEventListener("pointerleave", (event) => {
+        if (!button.hasPointerCapture?.(event.pointerId)) release(event);
+      });
     });
   }
 }

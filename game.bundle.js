@@ -2967,7 +2967,7 @@
         this.showMessage(
           "Pause",
           `${buildPauseSummary(this.level, this.stats)} \xB7 ${buildPauseHelp({
-            hasCheckpoint: this.level.checkpoints.some(({ reached }) => reached)
+            hasCheckpoint: this.level.checkpoints.some(({ claimed }) => claimed)
           })}`,
           false
         );

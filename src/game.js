@@ -916,7 +916,7 @@ export class Game {
       this.showMessage(
         "Pause",
         `${buildPauseSummary(this.level, this.stats)} · ${buildPauseHelp({
-          hasCheckpoint: this.level.checkpoints.some(({ reached }) => reached),
+          hasCheckpoint: this.level.checkpoints.some(({ claimed }) => claimed),
         })}`,
         false
       );

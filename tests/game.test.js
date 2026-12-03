@@ -169,6 +169,8 @@ test("perfect streaks grow, preserve their best and reset on misses", () => {
 });
 
 test("run dates use a compact German history format", () => {
+  assert.equal(formatRunDate(null), "");
+  assert.equal(formatRunDate(undefined), "");
   assert.equal(formatRunDate("2026-11-07T12:30:00.000Z"), "07.11.2026, 13:30");
   assert.equal(formatRunDate("invalid"), "");
 });

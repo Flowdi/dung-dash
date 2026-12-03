@@ -2030,6 +2030,7 @@
     timeZone: "Europe/Berlin"
   });
   var formatRunDate = (value) => {
+    if (typeof value !== "string" || !value.trim()) return "";
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? "" : RUN_DATE_FORMAT.format(date);
   };

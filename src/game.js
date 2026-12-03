@@ -776,6 +776,8 @@ export class Game {
     try {
       if (this.document.fullscreenElement) await this.document.exitFullscreen();
       else await this.document.documentElement.requestFullscreen();
+    } catch {
+      // Browsers can deny fullscreen. Keep the current mode and sync the control.
     } finally {
       this.updateFullscreenButton();
     }

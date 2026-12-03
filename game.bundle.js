@@ -2842,6 +2842,7 @@
       try {
         if (this.document.fullscreenElement) await this.document.exitFullscreen();
         else await this.document.documentElement.requestFullscreen();
+      } catch (e) {
       } finally {
         this.updateFullscreenButton();
       }

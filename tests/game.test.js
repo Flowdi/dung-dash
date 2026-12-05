@@ -160,6 +160,8 @@ test("run history describes score and time records independently", () => {
   assert.deepEqual(buildRecordBadges({ score: true, time: true }), ["Score-PB", "Zeit-PB"]);
   assert.deepEqual(buildRecordBadges({ score: false, time: true }), ["Zeit-PB"]);
   assert.deepEqual(buildRecordBadges(), []);
+  assert.deepEqual(buildRecordBadges(null), []);
+  assert.deepEqual(buildDailyRecordBadges({ score: "false" }), []);
   assert.deepEqual(buildDailyRecordBadges({ score: true, time: false }), ["Tages-Score-PB"]);
 });
 

@@ -2060,12 +2060,12 @@
 
   // src/record-badges.js
   var buildRecordBadges = (flags = {}) => [
-    ...flags.score ? ["Score-PB"] : [],
-    ...flags.time ? ["Zeit-PB"] : []
+    ...(flags == null ? void 0 : flags.score) === true ? ["Score-PB"] : [],
+    ...(flags == null ? void 0 : flags.time) === true ? ["Zeit-PB"] : []
   ];
   var buildDailyRecordBadges = (flags = {}) => [
-    ...flags.score ? ["Tages-Score-PB"] : [],
-    ...flags.time ? ["Tages-Zeit-PB"] : []
+    ...(flags == null ? void 0 : flags.score) === true ? ["Tages-Score-PB"] : [],
+    ...(flags == null ? void 0 : flags.time) === true ? ["Tages-Zeit-PB"] : []
   ];
 
   // src/physics.js

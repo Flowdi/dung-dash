@@ -722,8 +722,8 @@ export class Game {
       this.routeProgressLabel.textContent = `Strecke: ${routePercent}%`;
       this.routeProgressFill.style.width = `${routePercent}%`;
       const missionMarkup = this.level.missions.map((mission) => {
-        const state = getMissionProgressState(mission, this.stats);
-        return `<span class="${state}">${formatMissionProgress(mission, this.stats)}</span>`;
+        const state = getMissionProgressState(mission, this.stats, projectedScore);
+        return `<span class="${state}">${formatMissionProgress(mission, this.stats, projectedScore)}</span>`;
       }).join("");
       if (this.currentMissionsElement.innerHTML !== missionMarkup) {
         this.currentMissionsElement.innerHTML = missionMarkup;

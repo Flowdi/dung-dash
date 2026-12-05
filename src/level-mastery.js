@@ -1,6 +1,6 @@
 export const isLevelMastered = (level, record) => Boolean(record) &&
   record.medal === "Gold" &&
-  new Set(record.missions ?? []).size >= level.missions.length &&
+  level.missions.every(({ id }) => Array.isArray(record.missions) && record.missions.includes(id)) &&
   (record.bestFlies ?? 0) >= level.flies.length;
 
 export const calculateMasteryProgress = (progress, levels) => {

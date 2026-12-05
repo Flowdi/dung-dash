@@ -160,6 +160,8 @@ test("run history describes score and time records independently", () => {
   assert.deepEqual(buildRecordBadges({ score: true, time: true }), ["Score-PB", "Zeit-PB"]);
   assert.deepEqual(buildRecordBadges({ score: false, time: true }), ["Zeit-PB"]);
   assert.deepEqual(buildRecordBadges(), []);
+  assert.deepEqual(buildRecordBadges(null), []);
+  assert.deepEqual(buildDailyRecordBadges({ score: "false" }), []);
   assert.deepEqual(buildDailyRecordBadges({ score: true, time: false }), ["Tages-Score-PB"]);
 });
 
@@ -189,6 +191,8 @@ test("perfect runs require every fly and no falls", () => {
 });
 
 test("level mastery requires gold, every mission and every fly", () => {
+  assert.equal(isLevelMastered({ missions: [{ id: "required" }], flies: [] },
+    { medal: "Gold", missions: ["obsolete"] }), false);
   const level = { id: "test", flies: [{}, {}], missions: [{ id: "a" }, { id: "b" }] };
   const record = { medal: "Gold", bestFlies: 2, missions: ["a", "b"] };
   assert.equal(isLevelMastered(level, record), true);
@@ -1252,6 +1256,8 @@ test("live mission progress formats every supported goal", () => {
   assert.equal(formatMissionProgress({ type: "time", target: 75 }, stats), "00:42.5/01:15.0");
   assert.equal(formatMissionProgress({ type: "combo", target: 4 }, stats), "×3/×4");
   assert.equal(formatMissionProgress({ type: "score", target: 12000 }, stats), "8500/12000 Punkte");
+  assert.equal(formatMissionProgress({ type: "score", target: 12000 }, stats, 12500), "12500/12000 Punkte");
+  assert.equal(getMissionProgressState({ type: "score", target: 12000 }, stats, 12500), "complete");
 });
 
 test("live missions distinguish completed goals and missed time limits", () => {

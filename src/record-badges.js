@@ -1,9 +1,9 @@
 export const buildRecordBadges = (flags = {}) => [
-  ...(flags.score ? ["Score-PB"] : []),
-  ...(flags.time ? ["Zeit-PB"] : []),
+  ...(flags?.score === true ? ["Score-PB"] : []),
+  ...(flags?.time === true ? ["Zeit-PB"] : []),
 ];
 
 export const buildDailyRecordBadges = (flags = {}) => [
-  ...(flags.score ? ["Tages-Score-PB"] : []),
-  ...(flags.time ? ["Tages-Zeit-PB"] : []),
+  ...(flags?.score === true ? ["Tages-Score-PB"] : []),
+  ...(flags?.time === true ? ["Tages-Zeit-PB"] : []),
 ];

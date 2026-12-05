@@ -16,18 +16,18 @@ export const evaluateMissions = (missions, result) => missions.map((mission) => 
 export const completedMissionIds = (missions, result) =>
   evaluateMissions(missions, result).filter(({ completed }) => completed).map(({ id }) => id);
 
-export const formatMissionProgress = (mission, stats) => {
+export const formatMissionProgress = (mission, stats, projectedScore = stats.score ?? stats.flyScore) => {
   if (mission.type === "flies") return `${stats.fliesCollected}/${mission.target} Fliegen`;
   if (mission.type === "time") return `${formatTime(stats.elapsedSeconds)}/${formatTime(mission.target)}`;
   if (mission.type === "combo") return `×${stats.bestCombo}/×${mission.target}`;
-  if (mission.type === "score") return `${stats.flyScore}/${mission.target} Punkte`;
+  if (mission.type === "score") return `${projectedScore}/${mission.target} Punkte`;
   return mission.label;
 };
 
-export const getMissionProgressState = (mission, stats) => {
+export const getMissionProgressState = (mission, stats, projectedScore = stats.score ?? stats.flyScore) => {
   if (mission.type === "time") return stats.elapsedSeconds > mission.target ? "failed" : "active";
   if (mission.type === "flies") return stats.fliesCollected >= mission.target ? "complete" : "active";
   if (mission.type === "combo") return stats.bestCombo >= mission.target ? "complete" : "active";
-  if (mission.type === "score") return stats.flyScore >= mission.target ? "complete" : "active";
+  if (mission.type === "score") return projectedScore >= mission.target ? "complete" : "active";
   return "active";
 };

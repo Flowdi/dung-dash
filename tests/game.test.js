@@ -1252,6 +1252,8 @@ test("live mission progress formats every supported goal", () => {
   assert.equal(formatMissionProgress({ type: "time", target: 75 }, stats), "00:42.5/01:15.0");
   assert.equal(formatMissionProgress({ type: "combo", target: 4 }, stats), "×3/×4");
   assert.equal(formatMissionProgress({ type: "score", target: 12000 }, stats), "8500/12000 Punkte");
+  assert.equal(formatMissionProgress({ type: "score", target: 12000 }, stats, 12500), "12500/12000 Punkte");
+  assert.equal(getMissionProgressState({ type: "score", target: 12000 }, stats, 12500), "complete");
 });
 
 test("live missions distinguish completed goals and missed time limits", () => {

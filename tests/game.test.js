@@ -189,6 +189,8 @@ test("perfect runs require every fly and no falls", () => {
 });
 
 test("level mastery requires gold, every mission and every fly", () => {
+  assert.equal(isLevelMastered({ missions: [{ id: "required" }], flies: [] },
+    { medal: "Gold", missions: ["obsolete"] }), false);
   const level = { id: "test", flies: [{}, {}], missions: [{ id: "a" }, { id: "b" }] };
   const record = { medal: "Gold", bestFlies: 2, missions: ["a", "b"] };
   assert.equal(isLevelMastered(level, record), true);

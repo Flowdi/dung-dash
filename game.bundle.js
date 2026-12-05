@@ -1082,8 +1082,8 @@
 
   // src/level-mastery.js
   var isLevelMastered = (level, record) => {
-    var _a, _b;
-    return Boolean(record) && record.medal === "Gold" && new Set((_a = record.missions) != null ? _a : []).size >= level.missions.length && ((_b = record.bestFlies) != null ? _b : 0) >= level.flies.length;
+    var _a;
+    return Boolean(record) && record.medal === "Gold" && level.missions.every(({ id }) => Array.isArray(record.missions) && record.missions.includes(id)) && ((_a = record.bestFlies) != null ? _a : 0) >= level.flies.length;
   };
   var calculateMasteryProgress = (progress, levels) => {
     const masteredLevels = levels.filter((level) => {

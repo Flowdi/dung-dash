@@ -1620,6 +1620,10 @@
   };
 
   // src/missions.js
+  var countLevelMissionStars = (missions, savedIds) => {
+    const completed = new Set(Array.isArray(savedIds) ? savedIds : []);
+    return missions.filter(({ id }) => completed.has(id)).length;
+  };
   var evaluateMissions = (missions, result) => missions.map((mission) => ({
     ...mission,
     completed: mission.type === "time" ? result.elapsedSeconds <= mission.target : mission.type === "flies" ? result.fliesCollected >= mission.target : mission.type === "combo" ? result.bestCombo >= mission.target : mission.type === "score" ? result.score >= mission.target : false
@@ -1762,8 +1766,8 @@
     if (unfinished) return { levelId: unfinished.id, reason: "unfinished" };
     const missingStars = available.find(
       ({ id, missions }) => {
-        var _a2, _b2, _c2;
-        return new Set((_c2 = (_b2 = (_a2 = progress.levelRecords) == null ? void 0 : _a2[id]) == null ? void 0 : _b2.missions) != null ? _c2 : []).size < missions.length;
+        var _a2, _b2;
+        return countLevelMissionStars(missions, (_b2 = (_a2 = progress.levelRecords) == null ? void 0 : _a2[id]) == null ? void 0 : _b2.missions) < missions.length;
       }
     );
     if (missingStars) return { levelId: missingStars.id, reason: "missions" };

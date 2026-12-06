@@ -445,7 +445,7 @@ test("campaign continuation prioritizes unfinished levels and then open missions
   }), { levelId: "two", reason: "unfinished" });
   assert.deepEqual(chooseCampaignLevel(levels, {
     unlockedLevels: ["one", "two"],
-    levelRecords: { one: { missions: [] }, two: { missions: ["b"] } },
+    levelRecords: { one: { missions: ["obsolete"] }, two: { missions: ["b"] } },
   }), { levelId: "one", reason: "missions" });
   assert.equal(campaignButtonLabel("missions"), "Offene Missionen spielen");
   assert.deepEqual(chooseCampaignLevel([{ id: "one", missions: [], flies: [{}, {}] }], {

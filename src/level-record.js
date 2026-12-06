@@ -1,9 +1,10 @@
 import { formatTime } from "./score.js";
 import { calculateBestCollection } from "./collection-mastery.js";
+import { countLevelMissionStars } from "./missions.js";
 
-export const buildLevelRecordStats = (record, missionTotal, totalFlies = 0) => {
+export const buildLevelRecordStats = (record, missions, totalFlies = 0) => {
   if (!record) return null;
-  const completedMissions = new Set(record.missions ?? []).size;
+  const completedMissions = countLevelMissionStars(missions, record.missions);
   const collection = calculateBestCollection(record.bestFlies, totalFlies);
   return [
     ["Medaille", record.medal ?? "–"],
@@ -13,6 +14,6 @@ export const buildLevelRecordStats = (record, missionTotal, totalFlies = 0) => {
     ["Beste Sammelquote", `${collection.collected}/${totalFlies} · ${collection.percent}%`],
     ["Fehlerfrei", record.flawlessRuns ?? 0],
     ["Versuche", record.attempts ?? 1],
-    ["Sterne", `${completedMissions}/${missionTotal}`],
+    ["Sterne", `${completedMissions}/${missions.length}`],
   ];
 };

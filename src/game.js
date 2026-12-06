@@ -15,6 +15,7 @@ import {
   completedMissionIds,
   evaluateMissions,
   formatMissionProgress,
+  countLevelMissionStars,
   getMissionProgressState,
 } from "./missions.js";
 import { calculateCoverRect } from "./rendering.js";
@@ -240,13 +241,13 @@ export class Game {
       const record = progress.levelRecords?.[definition.id];
       option.value = definition.id;
       option.disabled = !unlocked;
-      const stars = record?.missions?.length ?? 0;
+      const stars = countLevelMissionStars(definition.missions, record?.missions);
       const collection = record ? calculateBestCollection(record.bestFlies, definition.flies.length) : null;
       option.textContent = `${index + 1}. ${definition.name}` +
         ` · ${formatDifficulty(definition.difficulty)}` +
         `${record ? ` · ${record.medal} · ${formatTime(record.bestTime)}` : ""}` +
         `${collection ? ` · ${collection.percent}% Fliegen` : ""}` +
-        `${stars ? ` · ${stars}/3 ★` : ""}${unlocked ? "" : " 🔒"}`;
+        `${stars ? ` · ${stars}/${definition.missions.length} ★` : ""}${unlocked ? "" : " 🔒"}`;
       this.levelSelect.append(option);
     });
     if (![...this.levelSelect.options].some((option) => option.value === this.selectedLevelId && !option.disabled)) {
@@ -330,7 +331,7 @@ export class Game {
       item.innerHTML = `<span aria-hidden="true">${icon}</span><strong>${medal}</strong><small>${requirement}</small>`;
       return item;
     }));
-    const stats = buildLevelRecordStats(record, definition.missions.length, definition.flies.length);
+    const stats = buildLevelRecordStats(record, definition.missions, definition.flies.length);
     const nextGoal = describeNextLevelGoal(definition, record);
     this.levelRecordCard.classList.toggle("empty", !stats);
     if (!stats) {
@@ -359,7 +360,7 @@ export class Game {
   renderMissions() {
     const definition = LEVELS.find((level) => level.id === this.selectedLevelId) ?? LEVELS[0];
     const completed = new Set(this.progressStore.load().levelRecords?.[definition.id]?.missions ?? []);
-    this.missionStars.textContent = `${completed.size}/${definition.missions.length} ★`;
+    this.missionStars.textContent = `${countLevelMissionStars(definition.missions, [...completed])}/${definition.missions.length} ★`;
     this.missionList.replaceChildren(...definition.missions.map((mission) => {
       const item = this.document.createElement("p");
       const isCompleted = completed.has(mission.id);

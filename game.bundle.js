@@ -1726,20 +1726,20 @@
   };
 
   // src/level-record.js
-  var buildLevelRecordStats = (record, missionTotal, totalFlies = 0) => {
-    var _a, _b, _c, _d, _e, _f;
+  var buildLevelRecordStats = (record, missions, totalFlies = 0) => {
+    var _a, _b, _c, _d, _e;
     if (!record) return null;
-    const completedMissions = new Set((_a = record.missions) != null ? _a : []).size;
+    const completedMissions = countLevelMissionStars(missions, record.missions);
     const collection = calculateBestCollection(record.bestFlies, totalFlies);
     return [
-      ["Medaille", (_b = record.medal) != null ? _b : "\u2013"],
-      ["Highscore", (_c = record.bestScore) != null ? _c : 0],
+      ["Medaille", (_a = record.medal) != null ? _a : "\u2013"],
+      ["Highscore", (_b = record.bestScore) != null ? _b : 0],
       ["Bestzeit", record.bestTime == null ? "\u2013" : formatTime(record.bestTime)],
-      ["Beste Combo", `\xD7${(_d = record.bestCombo) != null ? _d : 0}`],
+      ["Beste Combo", `\xD7${(_c = record.bestCombo) != null ? _c : 0}`],
       ["Beste Sammelquote", `${collection.collected}/${totalFlies} \xB7 ${collection.percent}%`],
-      ["Fehlerfrei", (_e = record.flawlessRuns) != null ? _e : 0],
-      ["Versuche", (_f = record.attempts) != null ? _f : 1],
-      ["Sterne", `${completedMissions}/${missionTotal}`]
+      ["Fehlerfrei", (_d = record.flawlessRuns) != null ? _d : 0],
+      ["Versuche", (_e = record.attempts) != null ? _e : 1],
+      ["Sterne", `${completedMissions}/${missions.length}`]
     ];
   };
 
@@ -2362,15 +2362,15 @@
       const progress = this.progressStore.load();
       this.levelSelect.replaceChildren();
       LEVELS.forEach((definition, index) => {
-        var _a2, _b, _c;
+        var _a2;
         const option = this.document.createElement("option");
         const unlocked = progress.unlockedLevels.includes(definition.id);
         const record = (_a2 = progress.levelRecords) == null ? void 0 : _a2[definition.id];
         option.value = definition.id;
         option.disabled = !unlocked;
-        const stars = (_c = (_b = record == null ? void 0 : record.missions) == null ? void 0 : _b.length) != null ? _c : 0;
+        const stars = countLevelMissionStars(definition.missions, record == null ? void 0 : record.missions);
         const collection = record ? calculateBestCollection(record.bestFlies, definition.flies.length) : null;
-        option.textContent = `${index + 1}. ${definition.name} \xB7 ${formatDifficulty(definition.difficulty)}${record ? ` \xB7 ${record.medal} \xB7 ${formatTime(record.bestTime)}` : ""}${collection ? ` \xB7 ${collection.percent}% Fliegen` : ""}${stars ? ` \xB7 ${stars}/3 \u2605` : ""}${unlocked ? "" : " \u{1F512}"}`;
+        option.textContent = `${index + 1}. ${definition.name} \xB7 ${formatDifficulty(definition.difficulty)}${record ? ` \xB7 ${record.medal} \xB7 ${formatTime(record.bestTime)}` : ""}${collection ? ` \xB7 ${collection.percent}% Fliegen` : ""}${stars ? ` \xB7 ${stars}/${definition.missions.length} \u2605` : ""}${unlocked ? "" : " \u{1F512}"}`;
         this.levelSelect.append(option);
       });
       if (![...this.levelSelect.options].some((option) => option.value === this.selectedLevelId && !option.disabled)) {
@@ -2451,7 +2451,7 @@
         item.innerHTML = `<span aria-hidden="true">${icon}</span><strong>${medal}</strong><small>${requirement}</small>`;
         return item;
       }));
-      const stats = buildLevelRecordStats(record, definition.missions.length, definition.flies.length);
+      const stats = buildLevelRecordStats(record, definition.missions, definition.flies.length);
       const nextGoal = describeNextLevelGoal(definition, record);
       this.levelRecordCard.classList.toggle("empty", !stats);
       if (!stats) {
@@ -2479,7 +2479,7 @@
       var _a, _b, _c, _d;
       const definition = (_a = LEVELS.find((level) => level.id === this.selectedLevelId)) != null ? _a : LEVELS[0];
       const completed = new Set((_d = (_c = (_b = this.progressStore.load().levelRecords) == null ? void 0 : _b[definition.id]) == null ? void 0 : _c.missions) != null ? _d : []);
-      this.missionStars.textContent = `${completed.size}/${definition.missions.length} \u2605`;
+      this.missionStars.textContent = `${countLevelMissionStars(definition.missions, [...completed])}/${definition.missions.length} \u2605`;
       this.missionList.replaceChildren(...definition.missions.map((mission) => {
         const item = this.document.createElement("p");
         const isCompleted = completed.has(mission.id);

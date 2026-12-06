@@ -466,7 +466,7 @@ test("campaign progress counts uniquely completed levels", () => {
 });
 
 test("level record cards format completed progress at a glance", () => {
-  assert.equal(buildLevelRecordStats(null, 3), null);
+  assert.equal(buildLevelRecordStats(null, []), null);
   assert.deepEqual(buildLevelRecordStats({
     medal: "Silber",
     bestScore: 9876,
@@ -475,8 +475,8 @@ test("level record cards format completed progress at a glance", () => {
     bestFlies: 9,
     flawlessRuns: 2,
     attempts: 7,
-    missions: ["fast", "fast", "flies"],
-  }, 3, 12), [
+    missions: ["fast", "fast", "flies", "obsolete"],
+  }, ["fast", "flies", "combo"].map((id) => ({ id })), 12), [
     ["Medaille", "Silber"],
     ["Highscore", 9876],
     ["Bestzeit", "01:12.3"],

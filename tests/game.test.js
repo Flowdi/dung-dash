@@ -880,10 +880,13 @@ test("malformed progress is normalized without leaking unknown ids", () => {
 
 test("career progress counts unique mission stars", () => {
   const progress = { levelRecords: {
-    first: { missions: ["a", "b", "b"] },
+    first: { missions: ["a", "b", "b", "obsolete"] },
     second: { missions: ["c"] },
   } };
-  assert.equal(countCompletedMissions(progress), 3);
+  assert.equal(countCompletedMissions(progress, [
+    { id: "first", missions: [{ id: "a" }, { id: "b" }] },
+    { id: "second", missions: [{ id: "c" }] },
+  ]), 3);
 });
 
 test("checkpoint splits track total and section times", () => {

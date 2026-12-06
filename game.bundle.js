@@ -1080,6 +1080,36 @@
     }
   };
 
+  // src/missions.js
+  var countLevelMissionStars = (missions, savedIds) => {
+    const completed = new Set(Array.isArray(savedIds) ? savedIds : []);
+    return missions.filter(({ id }) => completed.has(id)).length;
+  };
+  var countCampaignMissionStars = (levels, records) => levels.reduce((total, { id, missions }) => {
+    var _a;
+    return total + countLevelMissionStars(missions, (_a = records == null ? void 0 : records[id]) == null ? void 0 : _a.missions);
+  }, 0);
+  var countCampaignMissions = (levels) => levels.reduce((total, { missions }) => total + missions.length, 0);
+  var evaluateMissions = (missions, result) => missions.map((mission) => ({
+    ...mission,
+    completed: mission.type === "time" ? result.elapsedSeconds <= mission.target : mission.type === "flies" ? result.fliesCollected >= mission.target : mission.type === "combo" ? result.bestCombo >= mission.target : mission.type === "score" ? result.score >= mission.target : false
+  }));
+  var completedMissionIds = (missions, result) => evaluateMissions(missions, result).filter(({ completed }) => completed).map(({ id }) => id);
+  var formatMissionProgress = (mission, stats, projectedScore = ((_a) => (_a = stats.score) != null ? _a : stats.flyScore)()) => {
+    if (mission.type === "flies") return `${stats.fliesCollected}/${mission.target} Fliegen`;
+    if (mission.type === "time") return `${formatTime(stats.elapsedSeconds)}/${formatTime(mission.target)}`;
+    if (mission.type === "combo") return `\xD7${stats.bestCombo}/\xD7${mission.target}`;
+    if (mission.type === "score") return `${projectedScore}/${mission.target} Punkte`;
+    return mission.label;
+  };
+  var getMissionProgressState = (mission, stats, projectedScore = ((_a) => (_a = stats.score) != null ? _a : stats.flyScore)()) => {
+    if (mission.type === "time") return stats.elapsedSeconds > mission.target ? "failed" : "active";
+    if (mission.type === "flies") return stats.fliesCollected >= mission.target ? "complete" : "active";
+    if (mission.type === "combo") return stats.bestCombo >= mission.target ? "complete" : "active";
+    if (mission.type === "score") return projectedScore >= mission.target ? "complete" : "active";
+    return "active";
+  };
+
   // src/level-mastery.js
   var isLevelMastered = (level, record) => {
     var _a;
@@ -1120,12 +1150,9 @@
     { id: "daily-streak-five", name: "T\xE4gliche Pflicht", description: "Schlie\xDFe f\xFCnf Tageslevel in Folge ab." }
   ]);
   var findNewAchievements = (progress, result) => {
-    var _a, _b, _c, _d, _e, _f;
+    var _a, _b, _c, _d, _e;
     const unlocked = new Set((_a = progress.achievements) != null ? _a : []);
-    const completedMissions = Object.values((_b = progress.levelRecords) != null ? _b : {}).reduce((total, record) => {
-      var _a2;
-      return total + new Set((_a2 = record.missions) != null ? _a2 : []).size;
-    }, 0);
+    const completedMissions = countCampaignMissionStars(LEVELS, progress.levelRecords);
     const qualifies = {
       "first-flush": progress.totalRuns >= 1,
       "fly-hunter": progress.totalFlies >= 50,
@@ -1139,61 +1166,58 @@
       }),
       "long-haul": progress.totalPlayTime >= 30 * 60,
       "spotless-five": progress.flawlessRuns >= 5,
-      "all-stars": completedMissions >= LEVELS.reduce((total, level) => total + level.missions.length, 0),
+      "all-stars": completedMissions === countCampaignMissions(LEVELS),
       "perfect-pile": progress.perfectRuns >= 1,
       "master-one": LEVELS.some((level) => {
         var _a2;
         return isLevelMastered(level, (_a2 = progress.levelRecords) == null ? void 0 : _a2[level.id]);
       }),
       "perfect-three": progress.bestPerfectStreak >= 3,
-      "record-chaser": ((_c = progress.scoreRecords) != null ? _c : 0) + ((_d = progress.timeRecords) != null ? _d : 0) >= 10,
+      "record-chaser": ((_b = progress.scoreRecords) != null ? _b : 0) + ((_c = progress.timeRecords) != null ? _c : 0) >= 10,
       "week-regular": progress.activeDays >= 7,
       "five-day-streak": progress.bestActivityStreak >= 5,
       "daily-five": progress.dailyCompletions >= 5,
       "daily-perfect-three": progress.perfectDailyCompletions >= 3,
-      "daily-record-ten": ((_e = progress.dailyScoreRecords) != null ? _e : 0) + ((_f = progress.dailyTimeRecords) != null ? _f : 0) >= 10,
+      "daily-record-ten": ((_d = progress.dailyScoreRecords) != null ? _d : 0) + ((_e = progress.dailyTimeRecords) != null ? _e : 0) >= 10,
       "daily-streak-five": progress.bestDailyStreak >= 5
     };
     return ACHIEVEMENTS.filter(({ id }) => qualifies[id] && !unlocked.has(id));
   };
   var achievementProgressText = (achievementId, progress) => {
-    var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r, _s, _t, _u;
+    var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r, _s, _t;
     const completedLevels = Object.keys((_a = progress.levelRecords) != null ? _a : {}).length;
     const fastestTime = Object.values((_b = progress.levelRecords) != null ? _b : {}).reduce((fastest, record) => {
       var _a2;
       return Math.min(fastest, (_a2 = record.bestTime) != null ? _a2 : Infinity);
     }, Infinity);
-    const completedMissions = Object.values((_c = progress.levelRecords) != null ? _c : {}).reduce((total, record) => {
-      var _a2;
-      return total + new Set((_a2 = record.missions) != null ? _a2 : []).size;
-    }, 0);
-    const missionTotal = LEVELS.reduce((total, level) => total + level.missions.length, 0);
+    const completedMissions = countCampaignMissionStars(LEVELS, progress.levelRecords);
+    const missionTotal = countCampaignMissions(LEVELS);
     const values = {
-      "first-flush": `${Math.min((_d = progress.totalRuns) != null ? _d : 0, 1)}/1 Level`,
-      "fly-hunter": `${Math.min((_e = progress.totalFlies) != null ? _e : 0, 50)}/50 Fliegen`,
+      "first-flush": `${Math.min((_c = progress.totalRuns) != null ? _c : 0, 1)}/1 Level`,
+      "fly-hunter": `${Math.min((_d = progress.totalFlies) != null ? _d : 0, 50)}/50 Fliegen`,
       "combo-master": "In einem Lauf \xD74 erreichen",
-      "golden-pile": `${Math.min((_g = (_f = progress.medals) == null ? void 0 : _f.Gold) != null ? _g : 0, 1)}/1 Goldmedaille`,
+      "golden-pile": `${Math.min((_f = (_e = progress.medals) == null ? void 0 : _e.Gold) != null ? _f : 0, 1)}/1 Goldmedaille`,
       "speed-runner": fastestTime <= 60 ? "1/1 Speedrun" : "0/1 unter 60 Sekunden",
       "sure-footed": "Ein Level ohne Treffer",
       "campaign-complete": `${Math.min(completedLevels, LEVELS.length)}/${LEVELS.length} Level`,
-      "long-haul": `${Math.min(Math.floor(((_h = progress.totalPlayTime) != null ? _h : 0) / 60), 30)}/30 Minuten`,
-      "spotless-five": `${Math.min((_i = progress.flawlessRuns) != null ? _i : 0, 5)}/5 fehlerfreie L\xE4ufe`,
+      "long-haul": `${Math.min(Math.floor(((_g = progress.totalPlayTime) != null ? _g : 0) / 60), 30)}/30 Minuten`,
+      "spotless-five": `${Math.min((_h = progress.flawlessRuns) != null ? _h : 0, 5)}/5 fehlerfreie L\xE4ufe`,
       "all-stars": `${Math.min(completedMissions, missionTotal)}/${missionTotal} Sterne`,
-      "perfect-pile": `${Math.min((_j = progress.perfectRuns) != null ? _j : 0, 1)}/1 perfekter Lauf`,
+      "perfect-pile": `${Math.min((_i = progress.perfectRuns) != null ? _i : 0, 1)}/1 perfekter Lauf`,
       "master-one": `${Math.min(LEVELS.filter((level) => {
         var _a2;
         return isLevelMastered(level, (_a2 = progress.levelRecords) == null ? void 0 : _a2[level.id]);
       }).length, 1)}/1 gemeistertes Level`,
-      "perfect-three": `${Math.min((_k = progress.bestPerfectStreak) != null ? _k : 0, 3)}/3 perfekte L\xE4ufe in Folge`,
-      "record-chaser": `${Math.min(((_l = progress.scoreRecords) != null ? _l : 0) + ((_m = progress.timeRecords) != null ? _m : 0), 10)}/10 pers\xF6nliche Rekorde`,
-      "week-regular": `${Math.min((_n = progress.activeDays) != null ? _n : 0, 7)}/7 aktive Tage`,
-      "five-day-streak": `${Math.min((_o = progress.bestActivityStreak) != null ? _o : 0, 5)}/5 Tage in Folge`,
-      "daily-five": `${Math.min((_p = progress.dailyCompletions) != null ? _p : 0, 5)}/5 Tageslevel`,
-      "daily-perfect-three": `${Math.min((_q = progress.perfectDailyCompletions) != null ? _q : 0, 3)}/3 perfekte Tageslevel`,
-      "daily-record-ten": `${Math.min(((_r = progress.dailyScoreRecords) != null ? _r : 0) + ((_s = progress.dailyTimeRecords) != null ? _s : 0), 10)}/10 Tageslevel-Rekorde`,
-      "daily-streak-five": `${Math.min((_t = progress.bestDailyStreak) != null ? _t : 0, 5)}/5 Tageslevel in Folge`
+      "perfect-three": `${Math.min((_j = progress.bestPerfectStreak) != null ? _j : 0, 3)}/3 perfekte L\xE4ufe in Folge`,
+      "record-chaser": `${Math.min(((_k = progress.scoreRecords) != null ? _k : 0) + ((_l = progress.timeRecords) != null ? _l : 0), 10)}/10 pers\xF6nliche Rekorde`,
+      "week-regular": `${Math.min((_m = progress.activeDays) != null ? _m : 0, 7)}/7 aktive Tage`,
+      "five-day-streak": `${Math.min((_n = progress.bestActivityStreak) != null ? _n : 0, 5)}/5 Tage in Folge`,
+      "daily-five": `${Math.min((_o = progress.dailyCompletions) != null ? _o : 0, 5)}/5 Tageslevel`,
+      "daily-perfect-three": `${Math.min((_p = progress.perfectDailyCompletions) != null ? _p : 0, 3)}/3 perfekte Tageslevel`,
+      "daily-record-ten": `${Math.min(((_q = progress.dailyScoreRecords) != null ? _q : 0) + ((_r = progress.dailyTimeRecords) != null ? _r : 0), 10)}/10 Tageslevel-Rekorde`,
+      "daily-streak-five": `${Math.min((_s = progress.bestDailyStreak) != null ? _s : 0, 5)}/5 Tageslevel in Folge`
     };
-    return (_u = values[achievementId]) != null ? _u : "";
+    return (_t = values[achievementId]) != null ? _t : "";
   };
 
   // src/perfect-run.js
@@ -1348,13 +1372,7 @@
     });
     return [...unlocked];
   };
-  var countCompletedMissions = (progress) => {
-    var _a;
-    return Object.values((_a = progress.levelRecords) != null ? _a : {}).reduce((total, record) => {
-      var _a2;
-      return total + new Set((_a2 = record.missions) != null ? _a2 : []).size;
-    }, 0);
-  };
+  var countCompletedMissions = (progress, levels = LEVELS) => countCampaignMissionStars(levels, progress.levelRecords);
   var normalizeProgress = (saved) => {
     var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
     const source = saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
@@ -1617,31 +1635,6 @@
       const rank = { Bronze: 1, Silber: 2, Gold: 3 };
       return ((_a = rank[candidate]) != null ? _a : 0) >= ((_b = rank[current]) != null ? _b : 0) ? candidate : current;
     }
-  };
-
-  // src/missions.js
-  var countLevelMissionStars = (missions, savedIds) => {
-    const completed = new Set(Array.isArray(savedIds) ? savedIds : []);
-    return missions.filter(({ id }) => completed.has(id)).length;
-  };
-  var evaluateMissions = (missions, result) => missions.map((mission) => ({
-    ...mission,
-    completed: mission.type === "time" ? result.elapsedSeconds <= mission.target : mission.type === "flies" ? result.fliesCollected >= mission.target : mission.type === "combo" ? result.bestCombo >= mission.target : mission.type === "score" ? result.score >= mission.target : false
-  }));
-  var completedMissionIds = (missions, result) => evaluateMissions(missions, result).filter(({ completed }) => completed).map(({ id }) => id);
-  var formatMissionProgress = (mission, stats, projectedScore = ((_a) => (_a = stats.score) != null ? _a : stats.flyScore)()) => {
-    if (mission.type === "flies") return `${stats.fliesCollected}/${mission.target} Fliegen`;
-    if (mission.type === "time") return `${formatTime(stats.elapsedSeconds)}/${formatTime(mission.target)}`;
-    if (mission.type === "combo") return `\xD7${stats.bestCombo}/\xD7${mission.target}`;
-    if (mission.type === "score") return `${projectedScore}/${mission.target} Punkte`;
-    return mission.label;
-  };
-  var getMissionProgressState = (mission, stats, projectedScore = ((_a) => (_a = stats.score) != null ? _a : stats.flyScore)()) => {
-    if (mission.type === "time") return stats.elapsedSeconds > mission.target ? "failed" : "active";
-    if (mission.type === "flies") return stats.fliesCollected >= mission.target ? "complete" : "active";
-    if (mission.type === "combo") return stats.bestCombo >= mission.target ? "complete" : "active";
-    if (mission.type === "score") return projectedScore >= mission.target ? "complete" : "active";
-    return "active";
   };
 
   // src/rendering.js
@@ -2476,10 +2469,11 @@
       this.levelSelect.focus();
     }
     renderMissions() {
-      var _a, _b, _c, _d;
+      var _a, _b, _c;
       const definition = (_a = LEVELS.find((level) => level.id === this.selectedLevelId)) != null ? _a : LEVELS[0];
-      const completed = new Set((_d = (_c = (_b = this.progressStore.load().levelRecords) == null ? void 0 : _b[definition.id]) == null ? void 0 : _c.missions) != null ? _d : []);
-      this.missionStars.textContent = `${countLevelMissionStars(definition.missions, [...completed])}/${definition.missions.length} \u2605`;
+      const savedIds = (_c = (_b = this.progressStore.load().levelRecords) == null ? void 0 : _b[definition.id]) == null ? void 0 : _c.missions;
+      const completed = new Set(Array.isArray(savedIds) ? savedIds : []);
+      this.missionStars.textContent = `${countLevelMissionStars(definition.missions, savedIds)}/${definition.missions.length} \u2605`;
       this.missionList.replaceChildren(...definition.missions.map((mission) => {
         const item = this.document.createElement("p");
         const isCompleted = completed.has(mission.id);
@@ -2534,7 +2528,7 @@
         ["\xD8 Score", averages.score],
         ["\xD8 Treffer", averages.falls],
         ["Bestzeit", progress.bestTime === null ? "\u2013" : formatTime(progress.bestTime)],
-        ["Sterne", `${countCompletedMissions(progress)}/${LEVELS.length * 3}`],
+        ["Sterne", `${countCompletedMissions(progress)}/${countCampaignMissions(LEVELS)}`],
         ["Gemeistert", `${mastery.masteredLevels}/${mastery.totalLevels}`]
       ];
       this.careerStats.replaceChildren(...stats.map(([label, value]) => {

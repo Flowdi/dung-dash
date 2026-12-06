@@ -16,6 +16,7 @@ import {
   evaluateMissions,
   formatMissionProgress,
   countLevelMissionStars,
+  countCampaignMissions,
   getMissionProgressState,
 } from "./missions.js";
 import { calculateCoverRect } from "./rendering.js";
@@ -359,8 +360,9 @@ export class Game {
 
   renderMissions() {
     const definition = LEVELS.find((level) => level.id === this.selectedLevelId) ?? LEVELS[0];
-    const completed = new Set(this.progressStore.load().levelRecords?.[definition.id]?.missions ?? []);
-    this.missionStars.textContent = `${countLevelMissionStars(definition.missions, [...completed])}/${definition.missions.length} ★`;
+    const savedIds = this.progressStore.load().levelRecords?.[definition.id]?.missions;
+    const completed = new Set(Array.isArray(savedIds) ? savedIds : []);
+    this.missionStars.textContent = `${countLevelMissionStars(definition.missions, savedIds)}/${definition.missions.length} ★`;
     this.missionList.replaceChildren(...definition.missions.map((mission) => {
       const item = this.document.createElement("p");
       const isCompleted = completed.has(mission.id);
@@ -415,7 +417,7 @@ export class Game {
       ["Ø Score", averages.score],
       ["Ø Treffer", averages.falls],
       ["Bestzeit", progress.bestTime === null ? "–" : formatTime(progress.bestTime)],
-      ["Sterne", `${countCompletedMissions(progress)}/${LEVELS.length * 3}`],
+      ["Sterne", `${countCompletedMissions(progress)}/${countCampaignMissions(LEVELS)}`],
       ["Gemeistert", `${mastery.masteredLevels}/${mastery.totalLevels}`],
     ];
     this.careerStats.replaceChildren(...stats.map(([label, value]) => {

@@ -1,4 +1,5 @@
 import { LEVELS } from "./levels.js";
+import { countCampaignMissions, countCampaignMissionStars } from "./missions.js";
 import { isLevelMastered } from "./level-mastery.js";
 
 export const ACHIEVEMENTS = Object.freeze([
@@ -26,8 +27,7 @@ export const ACHIEVEMENTS = Object.freeze([
 
 export const findNewAchievements = (progress, result) => {
   const unlocked = new Set(progress.achievements ?? []);
-  const completedMissions = Object.values(progress.levelRecords ?? {})
-    .reduce((total, record) => total + new Set(record.missions ?? []).size, 0);
+  const completedMissions = countCampaignMissionStars(LEVELS, progress.levelRecords);
   const qualifies = {
     "first-flush": progress.totalRuns >= 1,
     "fly-hunter": progress.totalFlies >= 50,
@@ -38,7 +38,7 @@ export const findNewAchievements = (progress, result) => {
     "campaign-complete": LEVELS.every(({ id }) => progress.levelRecords?.[id]),
     "long-haul": progress.totalPlayTime >= 30 * 60,
     "spotless-five": progress.flawlessRuns >= 5,
-    "all-stars": completedMissions >= LEVELS.reduce((total, level) => total + level.missions.length, 0),
+    "all-stars": completedMissions === countCampaignMissions(LEVELS),
     "perfect-pile": progress.perfectRuns >= 1,
     "master-one": LEVELS.some((level) => isLevelMastered(level, progress.levelRecords?.[level.id])),
     "perfect-three": progress.bestPerfectStreak >= 3,
@@ -57,9 +57,8 @@ export const achievementProgressText = (achievementId, progress) => {
   const completedLevels = Object.keys(progress.levelRecords ?? {}).length;
   const fastestTime = Object.values(progress.levelRecords ?? {})
     .reduce((fastest, record) => Math.min(fastest, record.bestTime ?? Infinity), Infinity);
-  const completedMissions = Object.values(progress.levelRecords ?? {})
-    .reduce((total, record) => total + new Set(record.missions ?? []).size, 0);
-  const missionTotal = LEVELS.reduce((total, level) => total + level.missions.length, 0);
+  const completedMissions = countCampaignMissionStars(LEVELS, progress.levelRecords);
+  const missionTotal = countCampaignMissions(LEVELS);
   const values = {
     "first-flush": `${Math.min(progress.totalRuns ?? 0, 1)}/1 Level`,
     "fly-hunter": `${Math.min(progress.totalFlies ?? 0, 50)}/50 Fliegen`,

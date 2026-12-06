@@ -1,5 +1,6 @@
 import { ACHIEVEMENTS, findNewAchievements } from "./achievements.js";
 import { LEVELS } from "./levels.js";
+import { countCampaignMissionStars } from "./missions.js";
 import { isPerfectRun } from "./perfect-run.js";
 import { updatePerfectStreak } from "./perfect-streak.js";
 import { updateActivityStreak, updatePlayActivity } from "./play-activity.js";
@@ -58,8 +59,8 @@ const migrateUnlockedLevels = (progress) => {
   return [...unlocked];
 };
 
-export const countCompletedMissions = (progress) => Object.values(progress.levelRecords ?? {})
-  .reduce((total, record) => total + new Set(record.missions ?? []).size, 0);
+export const countCompletedMissions = (progress, levels = LEVELS) =>
+  countCampaignMissionStars(levels, progress.levelRecords);
 
 export const normalizeProgress = (saved) => {
   const source = saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};

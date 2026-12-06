@@ -445,7 +445,7 @@ test("campaign continuation prioritizes unfinished levels and then open missions
   }), { levelId: "two", reason: "unfinished" });
   assert.deepEqual(chooseCampaignLevel(levels, {
     unlockedLevels: ["one", "two"],
-    levelRecords: { one: { missions: [] }, two: { missions: ["b"] } },
+    levelRecords: { one: { missions: ["obsolete"] }, two: { missions: ["b"] } },
   }), { levelId: "one", reason: "missions" });
   assert.equal(campaignButtonLabel("missions"), "Offene Missionen spielen");
   assert.deepEqual(chooseCampaignLevel([{ id: "one", missions: [], flies: [{}, {}] }], {
@@ -466,7 +466,7 @@ test("campaign progress counts uniquely completed levels", () => {
 });
 
 test("level record cards format completed progress at a glance", () => {
-  assert.equal(buildLevelRecordStats(null, 3), null);
+  assert.equal(buildLevelRecordStats(null, []), null);
   assert.deepEqual(buildLevelRecordStats({
     medal: "Silber",
     bestScore: 9876,
@@ -475,8 +475,8 @@ test("level record cards format completed progress at a glance", () => {
     bestFlies: 9,
     flawlessRuns: 2,
     attempts: 7,
-    missions: ["fast", "fast", "flies"],
-  }, 3, 12), [
+    missions: ["fast", "fast", "flies", "obsolete"],
+  }, ["fast", "flies", "combo"].map((id) => ({ id })), 12), [
     ["Medaille", "Silber"],
     ["Highscore", 9876],
     ["Bestzeit", "01:12.3"],
@@ -880,10 +880,13 @@ test("malformed progress is normalized without leaking unknown ids", () => {
 
 test("career progress counts unique mission stars", () => {
   const progress = { levelRecords: {
-    first: { missions: ["a", "b", "b"] },
+    first: { missions: ["a", "b", "b", "obsolete"] },
     second: { missions: ["c"] },
   } };
-  assert.equal(countCompletedMissions(progress), 3);
+  assert.equal(countCompletedMissions(progress, [
+    { id: "first", missions: [{ id: "a" }, { id: "b" }] },
+    { id: "second", missions: [{ id: "c" }] },
+  ]), 3);
 });
 
 test("checkpoint splits track total and section times", () => {

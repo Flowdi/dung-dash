@@ -1,5 +1,16 @@
 import { formatTime } from "./score.js";
 
+export const countLevelMissionStars = (missions, savedIds) => {
+  const completed = new Set(Array.isArray(savedIds) ? savedIds : []);
+  return missions.filter(({ id }) => completed.has(id)).length;
+};
+
+export const countCampaignMissionStars = (levels, records) =>
+  levels.reduce((total, { id, missions }) => total + countLevelMissionStars(missions, records?.[id]?.missions), 0);
+
+export const countCampaignMissions = (levels) =>
+  levels.reduce((total, { missions }) => total + missions.length, 0);
+
 export const evaluateMissions = (missions, result) => missions.map((mission) => ({
   ...mission,
   completed: mission.type === "time"

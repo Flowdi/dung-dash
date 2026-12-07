@@ -439,6 +439,8 @@ test("level goals guide players from first finish to missions and gold", () => {
 });
 
 test("campaign continuation prioritizes unfinished levels and then open missions", () => {
+  assert.deepEqual(chooseCampaignLevel([{ id: "locked" }], { unlockedLevels: [] }),
+    { levelId: null, reason: "unavailable" });
   const levels = [
     { id: "one", missions: [{ id: "a" }] },
     { id: "two", missions: [{ id: "b" }] },

@@ -1953,10 +1953,11 @@
   });
 
   // src/collection-progress.js
-  var calculateCollectionProgress = (collected, total) => ({
-    percent: total <= 0 ? 100 : Math.round(Math.max(0, Math.min(1, collected / total)) * 100),
-    complete: total <= 0 || collected >= total
-  });
+  var calculateCollectionProgress = (collected, total) => {
+    if (total <= 0) return { percent: 100, complete: true };
+    const { percent, complete } = calculateBestCollection(collected, total);
+    return { percent, complete };
+  };
 
   // src/medal-projection.js
   var projectCurrentMedal = (stats, totalFlies) => calculateMedal({
@@ -2019,7 +2020,7 @@
 
   // src/run-analysis.js
   var analyzeRun = (result) => ({
-    collectionPercent: result.totalFlies === 0 ? 100 : Math.round(result.fliesCollected / result.totalFlies * 100),
+    collectionPercent: calculateCollectionProgress(result.fliesCollected, result.totalFlies).percent,
     bestCombo: Math.max(0, Number(result.bestCombo) || 0),
     flawless: result.falls === 0,
     perfect: isPerfectRun(result)

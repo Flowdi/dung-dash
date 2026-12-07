@@ -1,4 +1,7 @@
-export const calculateCollectionProgress = (collected, total) => ({
-  percent: total <= 0 ? 100 : Math.round(Math.max(0, Math.min(1, collected / total)) * 100),
-  complete: total <= 0 || collected >= total,
-});
+import { calculateBestCollection } from "./collection-mastery.js";
+
+export const calculateCollectionProgress = (collected, total) => {
+  if (total <= 0) return { percent: 100, complete: true };
+  const { percent, complete } = calculateBestCollection(collected, total);
+  return { percent, complete };
+};

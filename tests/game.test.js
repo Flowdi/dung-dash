@@ -269,6 +269,8 @@ test("live medal projection follows collection, time and falls", () => {
 });
 
 test("collection progress handles partial, complete and empty levels", () => {
+  assert.deepEqual(calculateCollectionProgress(199, 200), { percent: 99, complete: false });
+  assert.equal(analyzeRun({ fliesCollected: 199, totalFlies: 200 }).collectionPercent, 99);
   assert.deepEqual(calculateCollectionProgress(3, 12), { percent: 25, complete: false });
   assert.deepEqual(calculateCollectionProgress(12, 12), { percent: 100, complete: true });
   assert.deepEqual(calculateCollectionProgress(0, 0), { percent: 100, complete: true });

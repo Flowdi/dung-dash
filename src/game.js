@@ -257,6 +257,7 @@ export class Game {
     this.levelSelect.value = this.selectedLevelId;
     const campaignChoice = chooseCampaignLevel(LEVELS, progress);
     this.continueButton.textContent = campaignButtonLabel(campaignChoice.reason);
+    this.continueButton.disabled = !campaignChoice.levelId;
     this.renderDailyButton(progress, playDateKey(Date.now()));
     this.updateLevelDescription();
   }

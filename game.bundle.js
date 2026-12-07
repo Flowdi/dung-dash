@@ -1245,9 +1245,10 @@
   };
   var updatePlayActivity = (totalDays, lastDate, timestamp) => {
     const currentDate = playDateKey(timestamp);
+    const advanced = !lastDate || currentDate > lastDate;
     return {
-      totalDays: Math.max(0, Number(totalDays) || 0) + (currentDate === lastDate ? 0 : 1),
-      lastDate: currentDate
+      totalDays: Math.max(0, Number(totalDays) || 0) + Number(advanced),
+      lastDate: advanced ? currentDate : lastDate
     };
   };
   var formatActivityDate = (dateKey) => {
@@ -1749,9 +1750,10 @@
 
   // src/campaign-selection.js
   var chooseCampaignLevel = (levels, progress) => {
-    var _a, _b, _c, _d, _e;
+    var _a;
     const unlocked = new Set((_a = progress.unlockedLevels) != null ? _a : []);
     const available = levels.filter(({ id }) => unlocked.has(id));
+    if (!available.length) return { levelId: null, reason: "unavailable" };
     const unfinished = available.find(({ id }) => {
       var _a2;
       return !((_a2 = progress.levelRecords) == null ? void 0 : _a2[id]);
@@ -1759,24 +1761,24 @@
     if (unfinished) return { levelId: unfinished.id, reason: "unfinished" };
     const missingStars = available.find(
       ({ id, missions }) => {
-        var _a2, _b2;
-        return countLevelMissionStars(missions, (_b2 = (_a2 = progress.levelRecords) == null ? void 0 : _a2[id]) == null ? void 0 : _b2.missions) < missions.length;
+        var _a2, _b;
+        return countLevelMissionStars(missions, (_b = (_a2 = progress.levelRecords) == null ? void 0 : _a2[id]) == null ? void 0 : _b.missions) < missions.length;
       }
     );
     if (missingStars) return { levelId: missingStars.id, reason: "missions" };
     const missingFlies = available.find(
       (level) => {
-        var _a2, _b2, _c2, _d2, _e2;
-        return ((_c2 = (_b2 = (_a2 = progress.levelRecords) == null ? void 0 : _a2[level.id]) == null ? void 0 : _b2.bestFlies) != null ? _c2 : 0) < ((_e2 = (_d2 = level.flies) == null ? void 0 : _d2.length) != null ? _e2 : 0);
+        var _a2, _b, _c, _d, _e;
+        return ((_c = (_b = (_a2 = progress.levelRecords) == null ? void 0 : _a2[level.id]) == null ? void 0 : _b.bestFlies) != null ? _c : 0) < ((_e = (_d = level.flies) == null ? void 0 : _d.length) != null ? _e : 0);
       }
     );
     if (missingFlies) return { levelId: missingFlies.id, reason: "collection" };
     const missingGold = available.find(({ id }) => {
-      var _a2, _b2;
-      return ((_b2 = (_a2 = progress.levelRecords) == null ? void 0 : _a2[id]) == null ? void 0 : _b2.medal) !== "Gold";
+      var _a2, _b;
+      return ((_b = (_a2 = progress.levelRecords) == null ? void 0 : _a2[id]) == null ? void 0 : _b.medal) !== "Gold";
     });
     if (missingGold) return { levelId: missingGold.id, reason: "gold" };
-    return { levelId: (_e = (_d = (_b = available.at(-1)) == null ? void 0 : _b.id) != null ? _d : (_c = levels[0]) == null ? void 0 : _c.id) != null ? _e : null, reason: "complete" };
+    return { levelId: available.at(-1).id, reason: "complete" };
   };
   var campaignButtonLabel = (reason) => {
     var _a;
@@ -1785,18 +1787,19 @@
       missions: "Offene Missionen spielen",
       collection: "Fehlende Fliegen sammeln",
       gold: "N\xE4chste Goldmedaille holen",
-      complete: "Lieblingslevel wiederholen"
+      complete: "Lieblingslevel wiederholen",
+      unavailable: "Kein Level verf\xFCgbar"
     }[reason]) != null ? _a : "Kampagne spielen";
   };
 
   // src/level-goal.js
   var describeNextLevelGoal = (level, record) => {
-    var _a, _b, _c;
+    var _a, _b;
     if (!record) return "Erstes Ziel: Level abschlie\xDFen";
-    const completed = new Set((_a = record.missions) != null ? _a : []);
+    const completed = new Set(Array.isArray(record.missions) ? record.missions : []);
     const nextMission = level.missions.find(({ id }) => !completed.has(id));
     if (nextMission) return `N\xE4chstes Ziel: ${nextMission.label}`;
-    if (((_b = level.flies) == null ? void 0 : _b.length) && ((_c = record.bestFlies) != null ? _c : 0) < level.flies.length) {
+    if (((_a = level.flies) == null ? void 0 : _a.length) && ((_b = record.bestFlies) != null ? _b : 0) < level.flies.length) {
       return `N\xE4chstes Ziel: alle ${level.flies.length} Fliegen sammeln`;
     }
     if (record.medal !== "Gold") return "N\xE4chstes Ziel: Goldmedaille holen";
@@ -1953,10 +1956,11 @@
   });
 
   // src/collection-progress.js
-  var calculateCollectionProgress = (collected, total) => ({
-    percent: total <= 0 ? 100 : Math.round(Math.max(0, Math.min(1, collected / total)) * 100),
-    complete: total <= 0 || collected >= total
-  });
+  var calculateCollectionProgress = (collected, total) => {
+    if (total <= 0) return { percent: 100, complete: true };
+    const { percent, complete } = calculateBestCollection(collected, total);
+    return { percent, complete };
+  };
 
   // src/medal-projection.js
   var projectCurrentMedal = (stats, totalFlies) => calculateMedal({
@@ -2019,7 +2023,7 @@
 
   // src/run-analysis.js
   var analyzeRun = (result) => ({
-    collectionPercent: result.totalFlies === 0 ? 100 : Math.round(result.fliesCollected / result.totalFlies * 100),
+    collectionPercent: calculateCollectionProgress(result.fliesCollected, result.totalFlies).percent,
     bestCombo: Math.max(0, Number(result.bestCombo) || 0),
     flawless: result.falls === 0,
     perfect: isPerfectRun(result)
@@ -2372,6 +2376,7 @@
       this.levelSelect.value = this.selectedLevelId;
       const campaignChoice = chooseCampaignLevel(LEVELS, progress);
       this.continueButton.textContent = campaignButtonLabel(campaignChoice.reason);
+      this.continueButton.disabled = !campaignChoice.levelId;
       this.renderDailyButton(progress, playDateKey(Date.now()));
       this.updateLevelDescription();
     }

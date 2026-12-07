@@ -1,6 +1,6 @@
 export const describeNextLevelGoal = (level, record) => {
   if (!record) return "Erstes Ziel: Level abschließen";
-  const completed = new Set(record.missions ?? []);
+  const completed = new Set(Array.isArray(record.missions) ? record.missions : []);
   const nextMission = level.missions.find(({ id }) => !completed.has(id));
   if (nextMission) return `Nächstes Ziel: ${nextMission.label}`;
   if (level.flies?.length && (record.bestFlies ?? 0) < level.flies.length) {

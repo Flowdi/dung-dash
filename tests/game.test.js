@@ -142,6 +142,8 @@ test("daily completion streaks grow once per day and reset after gaps", () => {
 import { formatActivityDate, playDateKey, updateActivityStreak, updatePlayActivity } from "../src/play-activity.js";
 
 test("career activity counts each Berlin calendar day once", () => {
+  assert.deepEqual(updatePlayActivity(4, "2026-12-07", Date.UTC(2026, 11, 6, 12)),
+    { totalDays: 4, lastDate: "2026-12-07" });
   const timestamp = Date.UTC(2026, 10, 13, 12);
   assert.equal(playDateKey(timestamp), "2026-11-13");
   assert.deepEqual(updatePlayActivity(4, "2026-11-13", timestamp), { totalDays: 4, lastDate: "2026-11-13" });
@@ -269,6 +271,8 @@ test("live medal projection follows collection, time and falls", () => {
 });
 
 test("collection progress handles partial, complete and empty levels", () => {
+  assert.deepEqual(calculateCollectionProgress(199, 200), { percent: 99, complete: false });
+  assert.equal(analyzeRun({ fliesCollected: 199, totalFlies: 200 }).collectionPercent, 99);
   assert.deepEqual(calculateCollectionProgress(3, 12), { percent: 25, complete: false });
   assert.deepEqual(calculateCollectionProgress(12, 12), { percent: 100, complete: true });
   assert.deepEqual(calculateCollectionProgress(0, 0), { percent: 100, complete: true });
@@ -419,6 +423,8 @@ test("run comparisons explain gains and losses against personal records", () => 
 });
 
 test("level goals guide players from first finish to missions and gold", () => {
+  assert.equal(describeNextLevelGoal({ missions: [{ id: "flies", label: "Fliegen sammeln" }] },
+    { missions: { flies: true } }), "Nächstes Ziel: Fliegen sammeln");
   const level = { flies: [{}, {}, {}], missions: [
     { id: "flies", label: "Sammle alle Fliegen" },
     { id: "speed", label: "Schaffe das Zeitlimit" },
@@ -435,6 +441,8 @@ test("level goals guide players from first finish to missions and gold", () => {
 });
 
 test("campaign continuation prioritizes unfinished levels and then open missions", () => {
+  assert.deepEqual(chooseCampaignLevel([{ id: "locked" }], { unlockedLevels: [] }),
+    { levelId: null, reason: "unavailable" });
   const levels = [
     { id: "one", missions: [{ id: "a" }] },
     { id: "two", missions: [{ id: "b" }] },

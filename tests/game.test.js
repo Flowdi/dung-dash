@@ -142,6 +142,8 @@ test("daily completion streaks grow once per day and reset after gaps", () => {
 import { formatActivityDate, playDateKey, updateActivityStreak, updatePlayActivity } from "../src/play-activity.js";
 
 test("career activity counts each Berlin calendar day once", () => {
+  assert.deepEqual(updatePlayActivity(4, "2026-12-07", Date.UTC(2026, 11, 6, 12)),
+    { totalDays: 4, lastDate: "2026-12-07" });
   const timestamp = Date.UTC(2026, 10, 13, 12);
   assert.equal(playDateKey(timestamp), "2026-11-13");
   assert.deepEqual(updatePlayActivity(4, "2026-11-13", timestamp), { totalDays: 4, lastDate: "2026-11-13" });

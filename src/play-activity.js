@@ -10,9 +10,10 @@ export const playDateKey = (timestamp) => {
 
 export const updatePlayActivity = (totalDays, lastDate, timestamp) => {
   const currentDate = playDateKey(timestamp);
+  const advanced = !lastDate || currentDate > lastDate;
   return {
-    totalDays: Math.max(0, Number(totalDays) || 0) + (currentDate === lastDate ? 0 : 1),
-    lastDate: currentDate,
+    totalDays: Math.max(0, Number(totalDays) || 0) + Number(advanced),
+    lastDate: advanced ? currentDate : lastDate,
   };
 };
 

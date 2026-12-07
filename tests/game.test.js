@@ -421,6 +421,8 @@ test("run comparisons explain gains and losses against personal records", () => 
 });
 
 test("level goals guide players from first finish to missions and gold", () => {
+  assert.equal(describeNextLevelGoal({ missions: [{ id: "flies", label: "Fliegen sammeln" }] },
+    { missions: { flies: true } }), "Nächstes Ziel: Fliegen sammeln");
   const level = { flies: [{}, {}, {}], missions: [
     { id: "flies", label: "Sammle alle Fliegen" },
     { id: "speed", label: "Schaffe das Zeitlimit" },

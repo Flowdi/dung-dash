@@ -285,6 +285,9 @@ test("combo progress exposes a clamped countdown percentage", () => {
 });
 
 test("checkpoint results compare every split with its personal best", () => {
+  const split = { order: 1, elapsedSeconds: 10 };
+  assert.equal(compareCheckpointSplits([split], [null, { order: 1, elapsedSeconds: "unknown" }])[0].comparison, "Erste Zeit");
+  assert.equal(compareCheckpointSplits([split], null)[0].comparison, "Erste Zeit");
   const compared = compareCheckpointSplits([
     { order: 1, elapsedSeconds: 20, sectionSeconds: 20 },
     { order: 2, elapsedSeconds: 45, sectionSeconds: 25 },

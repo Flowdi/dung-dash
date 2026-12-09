@@ -1939,7 +1939,7 @@
 
   // src/split-comparison.js
   var compareCheckpointSplits = (splits = [], bestSplits = []) => splits.map((split) => {
-    const best = bestSplits.find(({ order }) => order === split.order);
+    const best = Array.isArray(bestSplits) && bestSplits.find((entry) => (entry == null ? void 0 : entry.order) === split.order && Number.isFinite(entry.elapsedSeconds) && entry.elapsedSeconds >= 0);
     if (!best) return { ...split, comparison: "Erste Zeit", improved: false };
     const delta = split.elapsedSeconds - best.elapsedSeconds;
     return {

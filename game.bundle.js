@@ -1819,7 +1819,7 @@
       },
       time: timeDelta === null ? null : {
         improved: timeDelta > 0,
-        text: timeDelta === 0 ? "Bestzeit eingestellt" : `${formatTime(Math.abs(timeDelta))} ${timeDelta > 0 ? "schneller" : "langsamer"}`
+        text: timeDelta === 0 ? "Bestzeit eingestellt" : `${Math.abs(timeDelta) < 0.05 ? "< 0,1 s" : formatTime(Math.abs(timeDelta))} ${timeDelta > 0 ? "schneller" : "langsamer"}`
       }
     };
   };
@@ -1939,7 +1939,7 @@
 
   // src/split-comparison.js
   var compareCheckpointSplits = (splits = [], bestSplits = []) => splits.map((split) => {
-    const best = bestSplits.find(({ order }) => order === split.order);
+    const best = Array.isArray(bestSplits) && bestSplits.find((entry) => (entry == null ? void 0 : entry.order) === split.order && Number.isFinite(entry.elapsedSeconds) && entry.elapsedSeconds >= 0);
     if (!best) return { ...split, comparison: "Erste Zeit", improved: false };
     const delta = split.elapsedSeconds - best.elapsedSeconds;
     return {
@@ -2739,7 +2739,7 @@
       this.cameraY = Math.min(this.cameraY, Math.max(0, levelHeight - this.viewport.viewportHeight));
     }
     update(deltaTime) {
-      var _a, _b, _c;
+      var _a;
       const { player, platforms, blockades, flies, checkpoints, hazards } = this.level;
       this.stats.update(deltaTime, this.input.left || this.input.right || this.input.hasBufferedJump);
       platforms.forEach((platform) => platform.update(deltaTime));
@@ -2771,8 +2771,8 @@
         const split = this.stats.recordCheckpoint(checkpoint.order);
         if (checkpoint === checkpoints.at(-1)) this.finish();
         else {
-          const bestSplit = (_c = (_b = (_a = this.progressStore.load().levelRecords) == null ? void 0 : _a[this.level.id]) == null ? void 0 : _b.bestSplits) == null ? void 0 : _c.find(({ order }) => order === checkpoint.order);
-          const comparison = bestSplit ? ` \xB7 PB ${formatTimeDelta(split.elapsedSeconds - bestSplit.elapsedSeconds)}` : "";
+          const [comparedSplit] = compareCheckpointSplits([split], (_a = this.activeLevelRecord) == null ? void 0 : _a.bestSplits);
+          const comparison = ` \xB7 ${comparedSplit.comparison}`;
           this.lastSafePosition = {
             x: Math.max(0, player.position.x - 60),
             y: player.position.y

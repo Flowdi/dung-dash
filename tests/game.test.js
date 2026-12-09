@@ -285,6 +285,9 @@ test("combo progress exposes a clamped countdown percentage", () => {
 });
 
 test("checkpoint results compare every split with its personal best", () => {
+  const split = { order: 1, elapsedSeconds: 10 };
+  assert.equal(compareCheckpointSplits([split], [null, { order: 1, elapsedSeconds: "unknown" }])[0].comparison, "Erste Zeit");
+  assert.equal(compareCheckpointSplits([split], null)[0].comparison, "Erste Zeit");
   const compared = compareCheckpointSplits([
     { order: 1, elapsedSeconds: 20, sectionSeconds: 20 },
     { order: 2, elapsedSeconds: 45, sectionSeconds: 25 },
@@ -408,6 +411,8 @@ test("level previews summarize route and gameplay scope", () => {
 
 test("run comparisons explain gains and losses against personal records", () => {
   assert.equal(compareRunWithRecord({ score: 100, elapsedSeconds: 10 }, null), null);
+  assert.deepEqual(compareRunWithRecord({ score: 100, elapsedSeconds: 10 }, { bestTime: 10.02 }).time,
+    { improved: true, text: "< 0,1 s schneller" });
   const improved = compareRunWithRecord({ score: 12000, elapsedSeconds: 58 }, {
     bestScore: 10500,
     bestTime: 61.5,

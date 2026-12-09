@@ -7,7 +7,7 @@ import {
 import { loadSprites } from "./assets.js";
 import { InputController } from "./input.js";
 import { createLevel } from "./level.js";
-import { formatTime, formatTimeDelta, RunStats } from "./score.js";
+import { formatTime, RunStats } from "./score.js";
 import { countCompletedMissions, ProgressStore } from "./storage.js";
 import { LEVELS } from "./levels.js";
 import { achievementProgressText, ACHIEVEMENTS } from "./achievements.js";
@@ -673,11 +673,8 @@ export class Game {
       const split = this.stats.recordCheckpoint(checkpoint.order);
       if (checkpoint === checkpoints.at(-1)) this.finish();
       else {
-        const bestSplit = this.progressStore.load().levelRecords?.[this.level.id]?.bestSplits
-          ?.find(({ order }) => order === checkpoint.order);
-        const comparison = bestSplit
-          ? ` · PB ${formatTimeDelta(split.elapsedSeconds - bestSplit.elapsedSeconds)}`
-          : "";
+        const [comparedSplit] = compareCheckpointSplits([split], this.activeLevelRecord?.bestSplits);
+        const comparison = ` · ${comparedSplit.comparison}`;
         this.lastSafePosition = {
           x: Math.max(0, player.position.x - 60),
           y: player.position.y,

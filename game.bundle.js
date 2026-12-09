@@ -1819,7 +1819,7 @@
       },
       time: timeDelta === null ? null : {
         improved: timeDelta > 0,
-        text: timeDelta === 0 ? "Bestzeit eingestellt" : `${formatTime(Math.abs(timeDelta))} ${timeDelta > 0 ? "schneller" : "langsamer"}`
+        text: timeDelta === 0 ? "Bestzeit eingestellt" : `${Math.abs(timeDelta) < 0.05 ? "< 0,1 s" : formatTime(Math.abs(timeDelta))} ${timeDelta > 0 ? "schneller" : "langsamer"}`
       }
     };
   };

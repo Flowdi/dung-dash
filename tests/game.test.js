@@ -411,6 +411,8 @@ test("level previews summarize route and gameplay scope", () => {
 
 test("run comparisons explain gains and losses against personal records", () => {
   assert.equal(compareRunWithRecord({ score: 100, elapsedSeconds: 10 }, null), null);
+  assert.deepEqual(compareRunWithRecord({ score: 100, elapsedSeconds: 10 }, { bestTime: 10.02 }).time,
+    { improved: true, text: "< 0,1 s schneller" });
   const improved = compareRunWithRecord({ score: 12000, elapsedSeconds: 58 }, {
     bestScore: 10500,
     bestTime: 61.5,

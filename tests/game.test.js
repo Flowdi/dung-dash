@@ -226,8 +226,11 @@ test("medal guide translates scoring rules for the selected fly count", () => {
 });
 
 test("score pace compares the projection with the cached level highscore", () => {
-  assert.deepEqual(compareProjectedScore(8000, 0), {
+  assert.deepEqual(compareProjectedScore(8000, undefined), {
     hasRecord: false, ahead: false, text: "Noch kein Level-Highscore",
+  });
+  assert.deepEqual(compareProjectedScore(0, 0), {
+    hasRecord: true, ahead: false, text: "Highscore eingestellt",
   });
   assert.deepEqual(compareProjectedScore(12000, 10500), {
     hasRecord: true, ahead: true, text: "+1500 zum Highscore",
@@ -285,6 +288,9 @@ test("combo progress exposes a clamped countdown percentage", () => {
 });
 
 test("checkpoint results compare every split with its personal best", () => {
+  const [tiny] = compareCheckpointSplits([{ order: 1, elapsedSeconds: 9.99 }], [{ order: 1, elapsedSeconds: 10 }]);
+  assert.equal(tiny.comparison, "PB − weniger als 0,1 s");
+  assert.equal(tiny.improved, true);
   const split = { order: 1, elapsedSeconds: 10 };
   assert.equal(compareCheckpointSplits([split], [null, { order: 1, elapsedSeconds: "unknown" }])[0].comparison, "Erste Zeit");
   assert.equal(compareCheckpointSplits([split], null)[0].comparison, "Erste Zeit");
@@ -524,6 +530,21 @@ test("run summaries use the modern clipboard API when available", async () => {
   });
   assert.equal(copied, true);
   assert.equal(copiedText, "Ergebnis");
+});
+
+test("clipboard fallback copies after an API denial and always removes the temporary field", async () => {
+  let removed = 0;
+  const field = { style: {}, setAttribute() {}, select() {}, remove() { removed++; } };
+  const documentObject = {
+    createElement: () => field,
+    body: { append() {} },
+    execCommand: (command) => command === "copy" && field.value === "Ergebnis",
+  };
+  const navigatorObject = { clipboard: { async writeText() { throw new Error("Denied"); } } };
+  assert.equal(await copyText("Ergebnis", navigatorObject, documentObject), true);
+  documentObject.execCommand = () => { throw new Error("Denied"); };
+  assert.equal(await copyText("Ergebnis", navigatorObject, documentObject), false);
+  assert.equal(removed, 2);
 });
 
 test("fullscreen controls expose support and the current action", () => {

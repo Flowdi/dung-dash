@@ -12,8 +12,12 @@ export const createRunSummary = (levelName, result, missionResults = []) => {
 
 export const copyText = async (text, navigatorObject, documentObject) => {
   if (navigatorObject?.clipboard?.writeText) {
-    await navigatorObject.clipboard.writeText(text);
-    return true;
+    try {
+      await navigatorObject.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Some browsers expose the API but deny writes; try the selection fallback.
+    }
   }
   if (!documentObject?.execCommand) return false;
   const input = documentObject.createElement("textarea");
@@ -23,7 +27,11 @@ export const copyText = async (text, navigatorObject, documentObject) => {
   input.style.opacity = "0";
   documentObject.body.append(input);
   input.select();
-  const copied = documentObject.execCommand("copy");
-  input.remove();
-  return copied;
+  try {
+    return documentObject.execCommand("copy");
+  } catch {
+    return false;
+  } finally {
+    input.remove();
+  }
 };

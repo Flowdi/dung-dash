@@ -1691,8 +1691,11 @@
   var copyText = async (text, navigatorObject, documentObject) => {
     var _a;
     if ((_a = navigatorObject == null ? void 0 : navigatorObject.clipboard) == null ? void 0 : _a.writeText) {
-      await navigatorObject.clipboard.writeText(text);
-      return true;
+      try {
+        await navigatorObject.clipboard.writeText(text);
+        return true;
+      } catch (e) {
+      }
     }
     if (!(documentObject == null ? void 0 : documentObject.execCommand)) return false;
     const input = documentObject.createElement("textarea");
@@ -1702,9 +1705,13 @@
     input.style.opacity = "0";
     documentObject.body.append(input);
     input.select();
-    const copied = documentObject.execCommand("copy");
-    input.remove();
-    return copied;
+    try {
+      return documentObject.execCommand("copy");
+    } catch (e) {
+      return false;
+    } finally {
+      input.remove();
+    }
   };
 
   // src/collection-mastery.js
@@ -1944,7 +1951,7 @@
     const delta = split.elapsedSeconds - best.elapsedSeconds;
     return {
       ...split,
-      comparison: delta === 0 ? "PB eingestellt" : `PB ${formatTimeDelta(delta)}`,
+      comparison: delta === 0 ? "PB eingestellt" : Math.abs(delta) < 0.05 ? `PB ${delta < 0 ? "\u2212" : "+"} weniger als 0,1 s` : `PB ${formatTimeDelta(delta)}`,
       improved: delta < 0
     };
   });
@@ -1992,7 +1999,9 @@
 
   // src/score-pace.js
   var compareProjectedScore = (projectedScore, bestScore) => {
-    if (!(bestScore > 0)) return { hasRecord: false, ahead: false, text: "Noch kein Level-Highscore" };
+    if (!Number.isFinite(bestScore) || bestScore < 0) {
+      return { hasRecord: false, ahead: false, text: "Noch kein Level-Highscore" };
+    }
     const delta = projectedScore - bestScore;
     if (delta === 0) return { hasRecord: true, ahead: false, text: "Highscore eingestellt" };
     return {

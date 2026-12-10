@@ -226,8 +226,11 @@ test("medal guide translates scoring rules for the selected fly count", () => {
 });
 
 test("score pace compares the projection with the cached level highscore", () => {
-  assert.deepEqual(compareProjectedScore(8000, 0), {
+  assert.deepEqual(compareProjectedScore(8000, undefined), {
     hasRecord: false, ahead: false, text: "Noch kein Level-Highscore",
+  });
+  assert.deepEqual(compareProjectedScore(0, 0), {
+    hasRecord: true, ahead: false, text: "Highscore eingestellt",
   });
   assert.deepEqual(compareProjectedScore(12000, 10500), {
     hasRecord: true, ahead: true, text: "+1500 zum Highscore",

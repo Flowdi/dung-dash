@@ -526,6 +526,21 @@ test("run summaries use the modern clipboard API when available", async () => {
   assert.equal(copiedText, "Ergebnis");
 });
 
+test("clipboard fallback copies after an API denial and always removes the temporary field", async () => {
+  let removed = 0;
+  const field = { style: {}, setAttribute() {}, select() {}, remove() { removed++; } };
+  const documentObject = {
+    createElement: () => field,
+    body: { append() {} },
+    execCommand: (command) => command === "copy" && field.value === "Ergebnis",
+  };
+  const navigatorObject = { clipboard: { async writeText() { throw new Error("Denied"); } } };
+  assert.equal(await copyText("Ergebnis", navigatorObject, documentObject), true);
+  documentObject.execCommand = () => { throw new Error("Denied"); };
+  assert.equal(await copyText("Ergebnis", navigatorObject, documentObject), false);
+  assert.equal(removed, 2);
+});
+
 test("fullscreen controls expose support and the current action", () => {
   const supportedDocument = {
     documentElement: { requestFullscreen() {} },

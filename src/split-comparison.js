@@ -7,7 +7,9 @@ export const compareCheckpointSplits = (splits = [], bestSplits = []) => splits.
   const delta = split.elapsedSeconds - best.elapsedSeconds;
   return {
     ...split,
-    comparison: delta === 0 ? "PB eingestellt" : `PB ${formatTimeDelta(delta)}`,
+    comparison: delta === 0 ? "PB eingestellt"
+      : Math.abs(delta) < 0.05 ? `PB ${delta < 0 ? "−" : "+"} weniger als 0,1 s`
+      : `PB ${formatTimeDelta(delta)}`,
     improved: delta < 0,
   };
 });

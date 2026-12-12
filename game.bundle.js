@@ -1374,18 +1374,19 @@
     return [...unlocked];
   };
   var countCompletedMissions = (progress, levels = LEVELS) => countCampaignMissionStars(levels, progress.levelRecords);
+  var asArray = (value) => Array.isArray(value) ? value : [];
   var normalizeProgress = (saved) => {
-    var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
+    var _a, _b, _c, _d, _e, _f, _g, _h;
     const source = saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
     const levelRecords = Object.fromEntries(Object.entries((_a = source.levelRecords) != null ? _a : {}).filter(([levelId, record]) => LEVEL_ORDER.includes(levelId) && record && typeof record === "object"));
     const base = {
       ...emptyProgress(),
       ...source,
       levelRecords,
-      achievements: [...new Set(((_b = source.achievements) != null ? _b : []).filter((id) => ACHIEVEMENT_IDS.has(id)))],
+      achievements: [...new Set(asArray(source.achievements).filter((id) => ACHIEVEMENT_IDS.has(id)))],
       unlockedLevels: [.../* @__PURE__ */ new Set([
         LEVEL_ORDER[0],
-        ...((_c = source.unlockedLevels) != null ? _c : []).filter((id) => LEVEL_ORDER.includes(id))
+        ...asArray(source.unlockedLevels).filter((id) => LEVEL_ORDER.includes(id))
       ])],
       medals: Object.fromEntries(["Bronze", "Silber", "Gold"].map((medal) => {
         var _a2;
@@ -1399,8 +1400,8 @@
     base.totalScore = Math.max(0, Number(base.totalScore) || 0);
     base.totalFlies = Math.max(0, Number(base.totalFlies) || 0);
     base.specialFlies = {
-      gold: Math.max(0, Number((_d = source.specialFlies) == null ? void 0 : _d.gold) || 0),
-      time: Math.max(0, Number((_e = source.specialFlies) == null ? void 0 : _e.time) || 0)
+      gold: Math.max(0, Number((_b = source.specialFlies) == null ? void 0 : _b.gold) || 0),
+      time: Math.max(0, Number((_c = source.specialFlies) == null ? void 0 : _c.time) || 0)
     };
     base.totalPlayTime = Math.max(0, Number(base.totalPlayTime) || 0);
     base.totalFalls = Math.max(0, Number(base.totalFalls) || 0);
@@ -1417,7 +1418,7 @@
     base.bestActivityStreak = Math.max(base.currentActivityStreak, Number(base.bestActivityStreak) || 0);
     base.dailyCompletions = Math.max(0, Number(base.dailyCompletions) || 0);
     base.lastDailyDate = typeof source.lastDailyDate === "string" ? source.lastDailyDate : null;
-    base.currentDailyStreak = Math.max(0, Number((_f = source.currentDailyStreak) != null ? _f : base.lastDailyDate ? 1 : 0) || 0);
+    base.currentDailyStreak = Math.max(0, Number((_d = source.currentDailyStreak) != null ? _d : base.lastDailyDate ? 1 : 0) || 0);
     base.bestDailyStreak = Math.max(base.currentDailyStreak, Number(base.bestDailyStreak) || 0);
     base.perfectDailyCompletions = Math.max(0, Number(base.perfectDailyCompletions) || 0);
     base.lastPerfectDailyDate = typeof source.lastPerfectDailyDate === "string" ? source.lastPerfectDailyDate : null;
@@ -1427,10 +1428,10 @@
     base.dailyTimeRecords = Math.max(0, Number(base.dailyTimeRecords) || 0);
     base.recentRuns = (Array.isArray(source.recentRuns) ? source.recentRuns : []).filter((run) => run && LEVEL_ORDER.includes(run.levelId)).slice(0, 5);
     base.preferences = {
-      reducedMotion: ((_g = source.preferences) == null ? void 0 : _g.reducedMotion) === true,
-      highContrast: ((_h = source.preferences) == null ? void 0 : _h.highContrast) === true,
-      largeHud: ((_i = source.preferences) == null ? void 0 : _i.largeHud) === true,
-      focusMode: ((_j = source.preferences) == null ? void 0 : _j.focusMode) === true
+      reducedMotion: ((_e = source.preferences) == null ? void 0 : _e.reducedMotion) === true,
+      highContrast: ((_f = source.preferences) == null ? void 0 : _f.highContrast) === true,
+      largeHud: ((_g = source.preferences) == null ? void 0 : _g.largeHud) === true,
+      focusMode: ((_h = source.preferences) == null ? void 0 : _h.focusMode) === true
     };
     base.unlockedLevels = migrateUnlockedLevels(base);
     base.selectedLevelId = base.unlockedLevels.includes(source.selectedLevelId) ? source.selectedLevelId : base.unlockedLevels[0];

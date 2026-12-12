@@ -62,6 +62,8 @@ const migrateUnlockedLevels = (progress) => {
 export const countCompletedMissions = (progress, levels = LEVELS) =>
   countCampaignMissionStars(levels, progress.levelRecords);
 
+const asArray = (value) => Array.isArray(value) ? value : [];
+
 export const normalizeProgress = (saved) => {
   const source = saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
   const levelRecords = Object.fromEntries(Object.entries(source.levelRecords ?? {})
@@ -70,10 +72,10 @@ export const normalizeProgress = (saved) => {
     ...emptyProgress(),
     ...source,
     levelRecords,
-    achievements: [...new Set((source.achievements ?? []).filter((id) => ACHIEVEMENT_IDS.has(id)))],
+    achievements: [...new Set(asArray(source.achievements).filter((id) => ACHIEVEMENT_IDS.has(id)))],
     unlockedLevels: [...new Set([
       LEVEL_ORDER[0],
-      ...(source.unlockedLevels ?? []).filter((id) => LEVEL_ORDER.includes(id)),
+      ...asArray(source.unlockedLevels).filter((id) => LEVEL_ORDER.includes(id)),
     ])],
     medals: Object.fromEntries(["Bronze", "Silber", "Gold"].map((medal) => [
       medal,

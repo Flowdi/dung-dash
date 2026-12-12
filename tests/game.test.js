@@ -898,6 +898,10 @@ test("the last unlocked level selection persists between sessions", () => {
 });
 
 test("malformed progress is normalized without leaking unknown ids", () => {
+  const recovered = normalizeProgress({ achievements: {}, unlockedLevels: "unknown", totalRuns: 7 });
+  assert.equal(recovered.totalRuns, 7);
+  assert.deepEqual(recovered.achievements, []);
+  assert.deepEqual(recovered.unlockedLevels, ["bathroom-run"]);
   const progress = normalizeProgress({
     unlockedLevels: ["unknown", "sewer-shortcut"],
     selectedLevelId: "unknown",

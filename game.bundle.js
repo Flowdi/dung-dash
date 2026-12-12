@@ -1378,7 +1378,10 @@
   var normalizeProgress = (saved) => {
     var _a, _b, _c, _d, _e, _f, _g, _h;
     const source = saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
-    const levelRecords = Object.fromEntries(Object.entries((_a = source.levelRecords) != null ? _a : {}).filter(([levelId, record]) => LEVEL_ORDER.includes(levelId) && record && typeof record === "object"));
+    const levelRecords = Object.fromEntries(Object.entries((_a = source.levelRecords) != null ? _a : {}).filter(([levelId, record]) => LEVEL_ORDER.includes(levelId) && record && typeof record === "object" && !Array.isArray(record)).map(([levelId, record]) => [levelId, {
+      ...record,
+      missions: [...new Set(asArray(record.missions).filter((id) => typeof id === "string"))]
+    }]));
     const base = {
       ...emptyProgress(),
       ...source,

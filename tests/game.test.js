@@ -902,6 +902,12 @@ test("malformed progress is normalized without leaking unknown ids", () => {
   assert.equal(recovered.totalRuns, 7);
   assert.deepEqual(recovered.achievements, []);
   assert.deepEqual(recovered.unlockedLevels, ["bathroom-run"]);
+  const records = normalizeProgress({ levelRecords: {
+    "bathroom-run": { missions: ["fast", "fast", null] },
+    "sewer-shortcut": [],
+  } }).levelRecords;
+  assert.deepEqual(records["bathroom-run"].missions, ["fast"]);
+  assert.equal(records["sewer-shortcut"], undefined);
   const progress = normalizeProgress({
     unlockedLevels: ["unknown", "sewer-shortcut"],
     selectedLevelId: "unknown",

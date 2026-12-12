@@ -63,6 +63,11 @@ export const countCompletedMissions = (progress, levels = LEVELS) =>
   countCampaignMissionStars(levels, progress.levelRecords);
 
 const asArray = (value) => Array.isArray(value) ? value : [];
+const savedDate = (value) => {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const date = new Date(`${value}T00:00:00Z`);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value ? value : null;
+};
 const savedTime = (value) => {
   if (typeof value !== "number" && (typeof value !== "string" || !value.trim())) return null;
   const time = Number(value);
@@ -109,16 +114,16 @@ export const normalizeProgress = (saved) => {
   base.scoreRecords = Math.max(0, Number(base.scoreRecords) || 0);
   base.timeRecords = Math.max(0, Number(base.timeRecords) || 0);
   base.activeDays = Math.max(0, Number(base.activeDays) || 0);
-  base.lastActiveDate = typeof source.lastActiveDate === "string" ? source.lastActiveDate : null;
+  base.lastActiveDate = savedDate(source.lastActiveDate);
   base.currentActivityStreak = Math.max(0, Number(base.currentActivityStreak) || 0);
   base.bestActivityStreak = Math.max(base.currentActivityStreak, Number(base.bestActivityStreak) || 0);
   base.dailyCompletions = Math.max(0, Number(base.dailyCompletions) || 0);
-  base.lastDailyDate = typeof source.lastDailyDate === "string" ? source.lastDailyDate : null;
+  base.lastDailyDate = savedDate(source.lastDailyDate);
   // Older saves know the last completed date, but not the length of its streak.
   base.currentDailyStreak = Math.max(0, Number(source.currentDailyStreak ?? (base.lastDailyDate ? 1 : 0)) || 0);
   base.bestDailyStreak = Math.max(base.currentDailyStreak, Number(base.bestDailyStreak) || 0);
   base.perfectDailyCompletions = Math.max(0, Number(base.perfectDailyCompletions) || 0);
-  base.lastPerfectDailyDate = typeof source.lastPerfectDailyDate === "string" ? source.lastPerfectDailyDate : null;
+  base.lastPerfectDailyDate = savedDate(source.lastPerfectDailyDate);
   base.bestDailyScore = Math.max(0, Number(base.bestDailyScore) || 0);
   base.bestTime = savedTime(source.bestTime);
   base.bestDailyTime = savedTime(source.bestDailyTime);

@@ -898,6 +898,25 @@ test("the last unlocked level selection persists between sessions", () => {
 });
 
 test("malformed progress is normalized without leaking unknown ids", () => {
+  const recovered = normalizeProgress({ achievements: {}, unlockedLevels: "unknown", totalRuns: 7 });
+  assert.equal(recovered.totalRuns, 7);
+  assert.deepEqual(recovered.achievements, []);
+  assert.deepEqual(recovered.unlockedLevels, ["bathroom-run"]);
+  const records = normalizeProgress({ levelRecords: {
+    "bathroom-run": { missions: ["fast", "fast", null] },
+    "sewer-shortcut": [],
+  } }).levelRecords;
+  assert.deepEqual(records["bathroom-run"].missions, ["fast"]);
+  assert.equal(records["sewer-shortcut"], undefined);
+  const times = normalizeProgress({ bestTime: "42.5", bestDailyTime: "invalid",
+    levelRecords: { "bathroom-run": { bestTime: -1 } } });
+  assert.equal(times.bestTime, 42.5);
+  assert.equal(times.bestDailyTime, null);
+  assert.equal(times.levelRecords["bathroom-run"].bestTime, null);
+  const dates = normalizeProgress({ lastActiveDate: "unknown", lastDailyDate: "2026-02-30", lastPerfectDailyDate: "2024-02-29" });
+  assert.equal(dates.lastActiveDate, null);
+  assert.equal(dates.lastDailyDate, null);
+  assert.equal(dates.lastPerfectDailyDate, "2024-02-29");
   const progress = normalizeProgress({
     unlockedLevels: ["unknown", "sewer-shortcut"],
     selectedLevelId: "unknown",

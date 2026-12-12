@@ -63,6 +63,11 @@ export const countCompletedMissions = (progress, levels = LEVELS) =>
   countCampaignMissionStars(levels, progress.levelRecords);
 
 const asArray = (value) => Array.isArray(value) ? value : [];
+const savedTime = (value) => {
+  if (typeof value !== "number" && (typeof value !== "string" || !value.trim())) return null;
+  const time = Number(value);
+  return Number.isFinite(time) && time >= 0 ? time : null;
+};
 
 export const normalizeProgress = (saved) => {
   const source = saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
@@ -70,6 +75,7 @@ export const normalizeProgress = (saved) => {
     .filter(([levelId, record]) => LEVEL_ORDER.includes(levelId) && record && typeof record === "object" && !Array.isArray(record))
     .map(([levelId, record]) => [levelId, {
       ...record,
+      bestTime: savedTime(record.bestTime),
       missions: [...new Set(asArray(record.missions).filter((id) => typeof id === "string"))],
     }]));
   const base = {
@@ -114,7 +120,8 @@ export const normalizeProgress = (saved) => {
   base.perfectDailyCompletions = Math.max(0, Number(base.perfectDailyCompletions) || 0);
   base.lastPerfectDailyDate = typeof source.lastPerfectDailyDate === "string" ? source.lastPerfectDailyDate : null;
   base.bestDailyScore = Math.max(0, Number(base.bestDailyScore) || 0);
-  base.bestDailyTime = source.bestDailyTime == null ? null : Math.max(0, Number(source.bestDailyTime) || 0);
+  base.bestTime = savedTime(source.bestTime);
+  base.bestDailyTime = savedTime(source.bestDailyTime);
   base.dailyScoreRecords = Math.max(0, Number(base.dailyScoreRecords) || 0);
   base.dailyTimeRecords = Math.max(0, Number(base.dailyTimeRecords) || 0);
   base.recentRuns = (Array.isArray(source.recentRuns) ? source.recentRuns : [])

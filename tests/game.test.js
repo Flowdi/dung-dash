@@ -951,6 +951,25 @@ test("checkpoint splits track total and section times", () => {
   assert.deepEqual(stats.recordCheckpoint(2), { order: 2, elapsedSeconds: 20, sectionSeconds: 7.5 });
 });
 
+test("time flies improve the result without reducing accumulated career playtime", () => {
+  const stats = new RunStats();
+  stats.update(12, true);
+  stats.collectFly("time");
+  const result = stats.finish(2);
+  assert.equal(result.elapsedSeconds, 7);
+  assert.equal(result.playedSeconds, 12);
+  assert.equal(new ProgressStore(null).record(result).totalPlayTime, 12);
+});
+
+test("checkpoint sections keep their actual duration even if the score clock goes backwards", () => {
+  const stats = new RunStats();
+  stats.update(10, true);
+  stats.recordCheckpoint(1);
+  stats.update(2, false);
+  stats.collectFly("time");
+  assert.deepEqual(stats.recordCheckpoint(2), { order: 2, elapsedSeconds: 7, sectionSeconds: 2 });
+});
+
 test("checkpoint comparisons format gains and losses against a personal best", () => {
   assert.equal(formatTimeDelta(-1.2), "−00:01.2");
   assert.equal(formatTimeDelta(2.5), "+00:02.5");

@@ -1016,6 +1016,7 @@
   var RunStats = class {
     constructor() {
       this.elapsedSeconds = 0;
+      this.playedSeconds = 0;
       this.started = false;
       this.fliesCollected = 0;
       this.specialFlies = { gold: 0, time: 0 };
@@ -1025,11 +1026,13 @@
       this.comboRemaining = 0;
       this.falls = 0;
       this.checkpointSplits = [];
+      this.lastCheckpointPlayedSeconds = 0;
     }
     update(deltaTime, hasPlayerInput) {
       if (hasPlayerInput) this.started = true;
       if (!this.started) return;
       this.elapsedSeconds += deltaTime;
+      this.playedSeconds += deltaTime;
       this.comboRemaining = Math.max(0, this.comboRemaining - deltaTime);
       if (this.comboRemaining === 0) this.combo = 0;
     }
@@ -1049,19 +1052,19 @@
       this.comboRemaining = 0;
     }
     recordCheckpoint(order) {
-      var _a, _b;
-      const previousTime = (_b = (_a = this.checkpointSplits.at(-1)) == null ? void 0 : _a.elapsedSeconds) != null ? _b : 0;
       const split = {
         order,
         elapsedSeconds: this.elapsedSeconds,
-        sectionSeconds: Math.max(0, this.elapsedSeconds - previousTime)
+        sectionSeconds: this.playedSeconds - this.lastCheckpointPlayedSeconds
       };
+      this.lastCheckpointPlayedSeconds = this.playedSeconds;
       this.checkpointSplits.push(split);
       return split;
     }
     finish(totalFlies) {
       const result = {
         elapsedSeconds: this.elapsedSeconds,
+        playedSeconds: this.playedSeconds,
         fliesCollected: this.fliesCollected,
         totalFlies,
         falls: this.falls,
@@ -1527,7 +1530,7 @@
       });
     }
     record(result, levelId = "bathroom-run", nextLevelId = null, completedMissions = [], dailyDate = null) {
-      var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r, _s, _t, _u, _v, _w, _x, _y, _z;
+      var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r, _s, _t, _u, _v, _w, _x, _y, _z, _A, _B;
       const progress = this.load();
       const previousLevelRecord = (_a = progress.levelRecords) == null ? void 0 : _a[levelId];
       const isNewBestTime = (previousLevelRecord == null ? void 0 : previousLevelRecord.bestTime) == null || result.elapsedSeconds < previousLevelRecord.bestTime;
@@ -1567,7 +1570,7 @@
           gold: progress.specialFlies.gold + Math.max(0, Number((_c = result.specialFlies) == null ? void 0 : _c.gold) || 0),
           time: progress.specialFlies.time + Math.max(0, Number((_d = result.specialFlies) == null ? void 0 : _d.time) || 0)
         },
-        totalPlayTime: progress.totalPlayTime + Math.max(0, Number(result.elapsedSeconds) || 0),
+        totalPlayTime: progress.totalPlayTime + ((_f = (_e = savedTime(result.playedSeconds)) != null ? _e : savedTime(result.elapsedSeconds)) != null ? _f : 0),
         totalFalls: progress.totalFalls + Math.max(0, Number(result.falls) || 0),
         bestCombo: Math.max(progress.bestCombo, Number(result.bestCombo) || 0),
         flawlessRuns: progress.flawlessRuns + (result.falls === 0 ? 1 : 0),
@@ -1603,37 +1606,37 @@
           recordFlags: { score: isNewBestScore, time: isNewBestTime },
           daily: Boolean(dailyDate),
           dailyRecordFlags: dailyRecords.flags
-        }, ...(_e = progress.recentRuns) != null ? _e : []].slice(0, 5),
+        }, ...(_g = progress.recentRuns) != null ? _g : []].slice(0, 5),
         medals: {
           ...progress.medals,
-          [result.medal]: ((_f = progress.medals[result.medal]) != null ? _f : 0) + 1
+          [result.medal]: ((_h = progress.medals[result.medal]) != null ? _h : 0) + 1
         },
         unlockedLevels: [.../* @__PURE__ */ new Set([
-          ...(_g = progress.unlockedLevels) != null ? _g : ["bathroom-run"],
+          ...(_i = progress.unlockedLevels) != null ? _i : ["bathroom-run"],
           ...nextLevelId ? [nextLevelId] : []
         ])],
         levelRecords: {
-          ...(_h = progress.levelRecords) != null ? _h : {},
+          ...(_j = progress.levelRecords) != null ? _j : {},
           [levelId]: {
-            attempts: ((_i = previousLevelRecord == null ? void 0 : previousLevelRecord.attempts) != null ? _i : 0) + 1,
-            bestScore: Math.max((_l = (_k = (_j = progress.levelRecords) == null ? void 0 : _j[levelId]) == null ? void 0 : _k.bestScore) != null ? _l : 0, result.score),
-            bestTime: ((_n = (_m = progress.levelRecords) == null ? void 0 : _m[levelId]) == null ? void 0 : _n.bestTime) == null ? result.elapsedSeconds : Math.min(progress.levelRecords[levelId].bestTime, result.elapsedSeconds),
-            bestSplits: isNewBestTime ? ((_o = result.checkpointSplits) != null ? _o : []).map((split) => ({ ...split })) : (_p = previousLevelRecord.bestSplits) != null ? _p : [],
-            medal: this.bestMedal((_r = (_q = progress.levelRecords) == null ? void 0 : _q[levelId]) == null ? void 0 : _r.medal, result.medal),
-            bestCombo: Math.max((_s = previousLevelRecord == null ? void 0 : previousLevelRecord.bestCombo) != null ? _s : 0, Number(result.bestCombo) || 0),
-            bestFlies: Math.max((_t = previousLevelRecord == null ? void 0 : previousLevelRecord.bestFlies) != null ? _t : 0, Number(result.fliesCollected) || 0),
-            flawlessRuns: ((_u = previousLevelRecord == null ? void 0 : previousLevelRecord.flawlessRuns) != null ? _u : 0) + (result.falls === 0 ? 1 : 0),
+            attempts: ((_k = previousLevelRecord == null ? void 0 : previousLevelRecord.attempts) != null ? _k : 0) + 1,
+            bestScore: Math.max((_n = (_m = (_l = progress.levelRecords) == null ? void 0 : _l[levelId]) == null ? void 0 : _m.bestScore) != null ? _n : 0, result.score),
+            bestTime: ((_p = (_o = progress.levelRecords) == null ? void 0 : _o[levelId]) == null ? void 0 : _p.bestTime) == null ? result.elapsedSeconds : Math.min(progress.levelRecords[levelId].bestTime, result.elapsedSeconds),
+            bestSplits: isNewBestTime ? ((_q = result.checkpointSplits) != null ? _q : []).map((split) => ({ ...split })) : (_r = previousLevelRecord.bestSplits) != null ? _r : [],
+            medal: this.bestMedal((_t = (_s = progress.levelRecords) == null ? void 0 : _s[levelId]) == null ? void 0 : _t.medal, result.medal),
+            bestCombo: Math.max((_u = previousLevelRecord == null ? void 0 : previousLevelRecord.bestCombo) != null ? _u : 0, Number(result.bestCombo) || 0),
+            bestFlies: Math.max((_v = previousLevelRecord == null ? void 0 : previousLevelRecord.bestFlies) != null ? _v : 0, Number(result.fliesCollected) || 0),
+            flawlessRuns: ((_w = previousLevelRecord == null ? void 0 : previousLevelRecord.flawlessRuns) != null ? _w : 0) + (result.falls === 0 ? 1 : 0),
             missions: [.../* @__PURE__ */ new Set([
-              ...(_x = (_w = (_v = progress.levelRecords) == null ? void 0 : _v[levelId]) == null ? void 0 : _w.missions) != null ? _x : [],
+              ...(_z = (_y = (_x = progress.levelRecords) == null ? void 0 : _x[levelId]) == null ? void 0 : _y.missions) != null ? _z : [],
               ...completedMissions
             ])]
           }
         }
       };
       const newAchievements = findNewAchievements(next, result);
-      next.achievements = [...(_y = progress.achievements) != null ? _y : [], ...newAchievements.map(({ id }) => id)];
+      next.achievements = [...(_A = progress.achievements) != null ? _A : [], ...newAchievements.map(({ id }) => id)];
       try {
-        (_z = this.storage) == null ? void 0 : _z.setItem(STORAGE_KEY, JSON.stringify(next));
+        (_B = this.storage) == null ? void 0 : _B.setItem(STORAGE_KEY, JSON.stringify(next));
       } catch (e) {
       }
       return {

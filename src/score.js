@@ -47,6 +47,7 @@ export const calculateFinalScore = (result) => calculateScoreBreakdown(result).t
 export class RunStats {
   constructor() {
     this.elapsedSeconds = 0;
+    this.playedSeconds = 0;
     this.started = false;
     this.fliesCollected = 0;
     this.specialFlies = { gold: 0, time: 0 };
@@ -56,12 +57,14 @@ export class RunStats {
     this.comboRemaining = 0;
     this.falls = 0;
     this.checkpointSplits = [];
+    this.lastCheckpointPlayedSeconds = 0;
   }
 
   update(deltaTime, hasPlayerInput) {
     if (hasPlayerInput) this.started = true;
     if (!this.started) return;
     this.elapsedSeconds += deltaTime;
+    this.playedSeconds += deltaTime;
     this.comboRemaining = Math.max(0, this.comboRemaining - deltaTime);
     if (this.comboRemaining === 0) this.combo = 0;
   }
@@ -84,12 +87,12 @@ export class RunStats {
   }
 
   recordCheckpoint(order) {
-    const previousTime = this.checkpointSplits.at(-1)?.elapsedSeconds ?? 0;
     const split = {
       order,
       elapsedSeconds: this.elapsedSeconds,
-      sectionSeconds: Math.max(0, this.elapsedSeconds - previousTime),
+      sectionSeconds: this.playedSeconds - this.lastCheckpointPlayedSeconds,
     };
+    this.lastCheckpointPlayedSeconds = this.playedSeconds;
     this.checkpointSplits.push(split);
     return split;
   }
@@ -97,6 +100,7 @@ export class RunStats {
   finish(totalFlies) {
     const result = {
       elapsedSeconds: this.elapsedSeconds,
+      playedSeconds: this.playedSeconds,
       fliesCollected: this.fliesCollected,
       totalFlies,
       falls: this.falls,

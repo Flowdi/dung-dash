@@ -259,7 +259,7 @@ export class ProgressStore {
         gold: progress.specialFlies.gold + Math.max(0, Number(result.specialFlies?.gold) || 0),
         time: progress.specialFlies.time + Math.max(0, Number(result.specialFlies?.time) || 0),
       },
-      totalPlayTime: progress.totalPlayTime + Math.max(0, Number(result.elapsedSeconds) || 0),
+      totalPlayTime: progress.totalPlayTime + (savedTime(result.playedSeconds) ?? savedTime(result.elapsedSeconds) ?? 0),
       totalFalls: progress.totalFalls + Math.max(0, Number(result.falls) || 0),
       bestCombo: Math.max(progress.bestCombo, Number(result.bestCombo) || 0),
       flawlessRuns: progress.flawlessRuns + (result.falls === 0 ? 1 : 0),

@@ -47,6 +47,7 @@ export const calculateFinalScore = (result) => calculateScoreBreakdown(result).t
 export class RunStats {
   constructor() {
     this.elapsedSeconds = 0;
+    this.playedSeconds = 0;
     this.started = false;
     this.fliesCollected = 0;
     this.specialFlies = { gold: 0, time: 0 };
@@ -62,6 +63,7 @@ export class RunStats {
     if (hasPlayerInput) this.started = true;
     if (!this.started) return;
     this.elapsedSeconds += deltaTime;
+    this.playedSeconds += deltaTime;
     this.comboRemaining = Math.max(0, this.comboRemaining - deltaTime);
     if (this.comboRemaining === 0) this.combo = 0;
   }
@@ -97,6 +99,7 @@ export class RunStats {
   finish(totalFlies) {
     const result = {
       elapsedSeconds: this.elapsedSeconds,
+      playedSeconds: this.playedSeconds,
       fliesCollected: this.fliesCollected,
       totalFlies,
       falls: this.falls,

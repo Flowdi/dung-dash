@@ -57,6 +57,7 @@ export class RunStats {
     this.comboRemaining = 0;
     this.falls = 0;
     this.checkpointSplits = [];
+    this.lastCheckpointPlayedSeconds = 0;
   }
 
   update(deltaTime, hasPlayerInput) {
@@ -86,12 +87,12 @@ export class RunStats {
   }
 
   recordCheckpoint(order) {
-    const previousTime = this.checkpointSplits.at(-1)?.elapsedSeconds ?? 0;
     const split = {
       order,
       elapsedSeconds: this.elapsedSeconds,
-      sectionSeconds: Math.max(0, this.elapsedSeconds - previousTime),
+      sectionSeconds: this.playedSeconds - this.lastCheckpointPlayedSeconds,
     };
+    this.lastCheckpointPlayedSeconds = this.playedSeconds;
     this.checkpointSplits.push(split);
     return split;
   }

@@ -961,6 +961,15 @@ test("time flies improve the result without reducing accumulated career playtime
   assert.equal(new ProgressStore(null).record(result).totalPlayTime, 12);
 });
 
+test("checkpoint sections keep their actual duration even if the score clock goes backwards", () => {
+  const stats = new RunStats();
+  stats.update(10, true);
+  stats.recordCheckpoint(1);
+  stats.update(2, false);
+  stats.collectFly("time");
+  assert.deepEqual(stats.recordCheckpoint(2), { order: 2, elapsedSeconds: 7, sectionSeconds: 2 });
+});
+
 test("checkpoint comparisons format gains and losses against a personal best", () => {
   assert.equal(formatTimeDelta(-1.2), "−00:01.2");
   assert.equal(formatTimeDelta(2.5), "+00:02.5");

@@ -1026,6 +1026,7 @@
       this.comboRemaining = 0;
       this.falls = 0;
       this.checkpointSplits = [];
+      this.lastCheckpointPlayedSeconds = 0;
     }
     update(deltaTime, hasPlayerInput) {
       if (hasPlayerInput) this.started = true;
@@ -1051,13 +1052,12 @@
       this.comboRemaining = 0;
     }
     recordCheckpoint(order) {
-      var _a, _b;
-      const previousTime = (_b = (_a = this.checkpointSplits.at(-1)) == null ? void 0 : _a.elapsedSeconds) != null ? _b : 0;
       const split = {
         order,
         elapsedSeconds: this.elapsedSeconds,
-        sectionSeconds: Math.max(0, this.elapsedSeconds - previousTime)
+        sectionSeconds: this.playedSeconds - this.lastCheckpointPlayedSeconds
       };
+      this.lastCheckpointPlayedSeconds = this.playedSeconds;
       this.checkpointSplits.push(split);
       return split;
     }

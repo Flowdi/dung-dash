@@ -381,6 +381,7 @@ test("progress backups round-trip and reject unrelated JSON", () => {
 });
 
 test("run history only replays known unlocked levels", () => {
+  assert.equal(resolveReplayLevel([{ id: "one" }], {}, "one"), null);
   const levels = [{ id: "one" }, { id: "two" }];
   const progress = { unlockedLevels: ["one"] };
   assert.equal(resolveReplayLevel(levels, progress, "one"), "one");

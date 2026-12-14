@@ -1877,7 +1877,7 @@
   };
 
   // src/run-history.js
-  var resolveReplayLevel = (levels, progress, levelId) => levels.some(({ id }) => id === levelId) && progress.unlockedLevels.includes(levelId) ? levelId : null;
+  var resolveReplayLevel = (levels, progress, levelId) => levels.some(({ id }) => id === levelId) && Array.isArray(progress == null ? void 0 : progress.unlockedLevels) && progress.unlockedLevels.includes(levelId) ? levelId : null;
 
   // src/progress-backup.js
   var BACKUP_FORMAT = "dung-dash-progress";

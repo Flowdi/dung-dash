@@ -1704,6 +1704,7 @@
       `Dung Dash \u2013 ${levelName}`,
       `${result.medal}-Medaille \xB7 ${result.score} Punkte`,
       `Zeit ${formatTime(result.elapsedSeconds)} \xB7 Fliegen ${result.fliesCollected}/${result.totalFlies} \xB7 Treffer ${result.falls}`,
+      ...Number.isFinite(result.playedSeconds) && result.playedSeconds > result.elapsedSeconds ? [`Spielzeit ohne Zeitbonus: ${formatTime(result.playedSeconds)}`] : [],
       `Beste Combo \xD7${(_a = result.bestCombo) != null ? _a : 0} \xB7 Missionen ${completedMissions}/${missionResults.length}`
     ].join("\n");
   };

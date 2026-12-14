@@ -511,6 +511,7 @@ test("level record cards format completed progress at a glance", () => {
 });
 
 test("run summaries contain the result details players want to share", () => {
+  assert.match(createRunSummary("Test", { elapsedSeconds: 7, playedSeconds: 12 }), /Spielzeit ohne Zeitbonus: 00:12\.0/);
   const summary = createRunSummary("Royal Flush", {
     medal: "Gold",
     score: 12345,

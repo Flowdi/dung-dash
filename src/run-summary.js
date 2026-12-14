@@ -6,6 +6,8 @@ export const createRunSummary = (levelName, result, missionResults = []) => {
     `Dung Dash – ${levelName}`,
     `${result.medal}-Medaille · ${result.score} Punkte`,
     `Zeit ${formatTime(result.elapsedSeconds)} · Fliegen ${result.fliesCollected}/${result.totalFlies} · Treffer ${result.falls}`,
+    ...(Number.isFinite(result.playedSeconds) && result.playedSeconds > result.elapsedSeconds
+      ? [`Spielzeit ohne Zeitbonus: ${formatTime(result.playedSeconds)}`] : []),
     `Beste Combo ×${result.bestCombo ?? 0} · Missionen ${completedMissions}/${missionResults.length}`,
   ].join("\n");
 };

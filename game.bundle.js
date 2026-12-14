@@ -2002,8 +2002,8 @@
     const missingFlies = Math.max(0, result.totalFlies - result.fliesCollected);
     if (missingFlies > 0) tips.push(`Noch ${missingFlies} Fliege${missingFlies === 1 ? "" : "n"} sammeln.`);
     if (result.falls > 0) tips.push("Ohne Treffer bleibt die Goldmedaille erreichbar.");
-    if (result.bestCombo < 4) tips.push("Fliegen schneller nacheinander sammeln, um \xD74 zu erreichen.");
-    if (result.elapsedSeconds > 75) tips.push("Unter 75 Sekunden bleiben, um die Goldzeit zu erf\xFCllen.");
+    if (result.totalFlies >= 4 && result.bestCombo < 4) tips.push("Fliegen schneller nacheinander sammeln, um \xD74 zu erreichen.");
+    if (result.elapsedSeconds > 75) tips.push("In h\xF6chstens 75 Sekunden abschlie\xDFen, um die Goldzeit zu erf\xFCllen.");
     return tips.length ? tips.slice(0, 3) : ["Perfekter Lauf \u2013 jetzt z\xE4hlt nur noch ein neuer pers\xF6nlicher Rekord!"];
   };
 

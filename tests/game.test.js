@@ -249,6 +249,8 @@ test("score projection uses the same complete formula as final scoring", () => {
 });
 
 test("run tips prioritize collection, clean play and combo improvement", () => {
+  assert.deepEqual(buildRunImprovementTips({ totalFlies: 2, fliesCollected: 2, falls: 0, bestCombo: 2, elapsedSeconds: 80 }),
+    ["In höchstens 75 Sekunden abschließen, um die Goldzeit zu erfüllen."]);
   assert.deepEqual(buildRunImprovementTips({
     totalFlies: 10, fliesCollected: 8, falls: 2, bestCombo: 2, elapsedSeconds: 90,
   }), [

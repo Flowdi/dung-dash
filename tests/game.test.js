@@ -1425,6 +1425,8 @@ test("every level defines three unique missions", () => {
 });
 
 test("every level exposes a valid readable difficulty", () => {
+  assert.equal(formatDifficulty(6), "Unbekannt");
+  assert.equal(formatDifficulty(1.5), "Unbekannt");
   assert.equal(LEVELS.every(({ difficulty }) => difficulty >= 1 && difficulty <= 5), true);
   assert.equal(formatDifficulty(1), "Einfach ●○○○○");
   assert.equal(formatDifficulty(5), "Extrem ●●●●●");

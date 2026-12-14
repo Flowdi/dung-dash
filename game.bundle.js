@@ -1676,8 +1676,8 @@
   // src/difficulty.js
   var LABELS = ["Einfach", "Normal", "Anspruchsvoll", "Schwer", "Extrem"];
   var formatDifficulty = (difficulty) => {
-    var _a;
-    return `${(_a = LABELS[difficulty - 1]) != null ? _a : LABELS[0]} ${"\u25CF".repeat(difficulty)}${"\u25CB".repeat(5 - difficulty)}`;
+    if (!Number.isInteger(difficulty) || difficulty < 1 || difficulty > LABELS.length) return "Unbekannt";
+    return `${LABELS[difficulty - 1]} ${"\u25CF".repeat(difficulty)}${"\u25CB".repeat(LABELS.length - difficulty)}`;
   };
 
   // src/level-selection.js

@@ -1835,12 +1835,12 @@
 
   // src/result-comparison.js
   var compareRunWithRecord = (result, previousRecord) => {
-    var _a;
     if (!previousRecord) return null;
-    const scoreDelta = result.score - ((_a = previousRecord.bestScore) != null ? _a : 0);
-    const timeDelta = previousRecord.bestTime == null ? null : previousRecord.bestTime - result.elapsedSeconds;
+    const scoreDelta = Number.isFinite(previousRecord.bestScore) && previousRecord.bestScore >= 0 ? result.score - previousRecord.bestScore : null;
+    const timeDelta = Number.isFinite(previousRecord.bestTime) && previousRecord.bestTime >= 0 ? previousRecord.bestTime - result.elapsedSeconds : null;
+    if (scoreDelta === null && timeDelta === null) return null;
     return {
-      score: {
+      score: scoreDelta === null ? null : {
         improved: scoreDelta > 0,
         text: scoreDelta === 0 ? "Highscore eingestellt" : `${scoreDelta > 0 ? "+" : "\u2212"}${Math.abs(scoreDelta)} Punkte`
       },
@@ -2943,7 +2943,7 @@
       ).join("") + `<p class="result-total"><span>Gesamt</span><strong>${result.score}</strong></p>`;
       const comparison = compareRunWithRecord(result, previousRecord);
       this.resultComparison.hidden = !comparison;
-      this.resultComparison.innerHTML = comparison ? `<strong>Vergleich zum bisherigen Rekord</strong><p class="${comparison.score.improved ? "improved" : "behind"}">Score: ${comparison.score.text}</p>` + (comparison.time ? `<p class="${comparison.time.improved ? "improved" : "behind"}">Zeit: ${comparison.time.text}</p>` : "") : "";
+      this.resultComparison.innerHTML = comparison ? "<strong>Vergleich zum bisherigen Rekord</strong>" + (comparison.score ? `<p class="${comparison.score.improved ? "improved" : "behind"}">Score: ${comparison.score.text}</p>` : "") + (comparison.time ? `<p class="${comparison.time.improved ? "improved" : "behind"}">Zeit: ${comparison.time.text}</p>` : "") : "";
       const analysis = analyzeRun(result);
       this.resultPerformance.hidden = false;
       this.resultPerformance.innerHTML = [

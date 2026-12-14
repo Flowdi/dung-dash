@@ -311,6 +311,8 @@ test("checkpoint results compare every split with its personal best", () => {
 });
 
 test("pause summary captures the complete current run state", () => {
+  const bonusRun = buildPauseSummary({ checkpoints: [], flies: [] }, { elapsedSeconds: 7, playedSeconds: 12 });
+  assert.match(bonusRun, /Spielzeit ohne Zeitbonus 00:12\.0/);
   const level = {
     mode: "horizontal",
     spawn: { x: 0, y: 0 },

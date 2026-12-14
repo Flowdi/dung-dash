@@ -1866,7 +1866,7 @@
   var clamp = (value) => Math.max(0, Math.min(1, value));
   var calculateRouteProgress = (level) => {
     var _a;
-    const goal = (_a = [...level.checkpoints].sort((a, b) => b.order - a.order)[0]) == null ? void 0 : _a.position;
+    const goal = (_a = level.checkpoints.reduce((last, checkpoint) => !last || checkpoint.order > last.order ? checkpoint : last, null)) == null ? void 0 : _a.position;
     if (!goal) return 0;
     const start = level.spawn;
     const current = level.player.position;

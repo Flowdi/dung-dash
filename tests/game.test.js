@@ -249,6 +249,8 @@ test("score projection uses the same complete formula as final scoring", () => {
 });
 
 test("run tips prioritize collection, clean play and combo improvement", () => {
+  assert.deepEqual(buildRunImprovementTips({ totalFlies: 2, fliesCollected: 2, falls: 0, bestCombo: 2, elapsedSeconds: 80 }),
+    ["In höchstens 75 Sekunden abschließen, um die Goldzeit zu erfüllen."]);
   assert.deepEqual(buildRunImprovementTips({
     totalFlies: 10, fliesCollected: 8, falls: 2, bestCombo: 2, elapsedSeconds: 90,
   }), [
@@ -309,6 +311,8 @@ test("checkpoint results compare every split with its personal best", () => {
 });
 
 test("pause summary captures the complete current run state", () => {
+  const bonusRun = buildPauseSummary({ checkpoints: [], flies: [] }, { elapsedSeconds: 7, playedSeconds: 12 });
+  assert.match(bonusRun, /Spielzeit ohne Zeitbonus 00:12\.0/);
   const level = {
     mode: "horizontal",
     spawn: { x: 0, y: 0 },
@@ -381,6 +385,7 @@ test("progress backups round-trip and reject unrelated JSON", () => {
 });
 
 test("run history only replays known unlocked levels", () => {
+  assert.equal(resolveReplayLevel([{ id: "one" }], {}, "one"), null);
   const levels = [{ id: "one" }, { id: "two" }];
   const progress = { unlockedLevels: ["one"] };
   assert.equal(resolveReplayLevel(levels, progress, "one"), "one");
@@ -416,6 +421,8 @@ test("level previews summarize route and gameplay scope", () => {
 });
 
 test("run comparisons explain gains and losses against personal records", () => {
+  assert.equal(compareRunWithRecord({ score: 100, elapsedSeconds: 10 }, {}), null);
+  assert.equal(compareRunWithRecord({ score: 100, elapsedSeconds: 10 }, { bestTime: 11 }).score, null);
   assert.equal(compareRunWithRecord({ score: 100, elapsedSeconds: 10 }, null), null);
   assert.deepEqual(compareRunWithRecord({ score: 100, elapsedSeconds: 10 }, { bestTime: 10.02 }).time,
     { improved: true, text: "< 0,1 s schneller" });
@@ -508,6 +515,7 @@ test("level record cards format completed progress at a glance", () => {
 });
 
 test("run summaries contain the result details players want to share", () => {
+  assert.match(createRunSummary("Test", { elapsedSeconds: 7, playedSeconds: 12 }), /Spielzeit ohne Zeitbonus: 00:12\.0/);
   const summary = createRunSummary("Royal Flush", {
     medal: "Gold",
     score: 12345,
@@ -1424,6 +1432,8 @@ test("every level defines three unique missions", () => {
 });
 
 test("every level exposes a valid readable difficulty", () => {
+  assert.equal(formatDifficulty(6), "Unbekannt");
+  assert.equal(formatDifficulty(1.5), "Unbekannt");
   assert.equal(LEVELS.every(({ difficulty }) => difficulty >= 1 && difficulty <= 5), true);
   assert.equal(formatDifficulty(1), "Einfach ●○○○○");
   assert.equal(formatDifficulty(5), "Extrem ●●●●●");

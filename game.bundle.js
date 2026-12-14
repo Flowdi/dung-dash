@@ -1676,8 +1676,8 @@
   // src/difficulty.js
   var LABELS = ["Einfach", "Normal", "Anspruchsvoll", "Schwer", "Extrem"];
   var formatDifficulty = (difficulty) => {
-    var _a;
-    return `${(_a = LABELS[difficulty - 1]) != null ? _a : LABELS[0]} ${"\u25CF".repeat(difficulty)}${"\u25CB".repeat(5 - difficulty)}`;
+    if (!Number.isInteger(difficulty) || difficulty < 1 || difficulty > LABELS.length) return "Unbekannt";
+    return `${LABELS[difficulty - 1]} ${"\u25CF".repeat(difficulty)}${"\u25CB".repeat(LABELS.length - difficulty)}`;
   };
 
   // src/level-selection.js
@@ -1704,6 +1704,7 @@
       `Dung Dash \u2013 ${levelName}`,
       `${result.medal}-Medaille \xB7 ${result.score} Punkte`,
       `Zeit ${formatTime(result.elapsedSeconds)} \xB7 Fliegen ${result.fliesCollected}/${result.totalFlies} \xB7 Treffer ${result.falls}`,
+      ...Number.isFinite(result.playedSeconds) && result.playedSeconds > result.elapsedSeconds ? [`Spielzeit ohne Zeitbonus: ${formatTime(result.playedSeconds)}`] : [],
       `Beste Combo \xD7${(_a = result.bestCombo) != null ? _a : 0} \xB7 Missionen ${completedMissions}/${missionResults.length}`
     ].join("\n");
   };
@@ -1834,12 +1835,12 @@
 
   // src/result-comparison.js
   var compareRunWithRecord = (result, previousRecord) => {
-    var _a;
     if (!previousRecord) return null;
-    const scoreDelta = result.score - ((_a = previousRecord.bestScore) != null ? _a : 0);
-    const timeDelta = previousRecord.bestTime == null ? null : previousRecord.bestTime - result.elapsedSeconds;
+    const scoreDelta = Number.isFinite(previousRecord.bestScore) && previousRecord.bestScore >= 0 ? result.score - previousRecord.bestScore : null;
+    const timeDelta = Number.isFinite(previousRecord.bestTime) && previousRecord.bestTime >= 0 ? previousRecord.bestTime - result.elapsedSeconds : null;
+    if (scoreDelta === null && timeDelta === null) return null;
     return {
-      score: {
+      score: scoreDelta === null ? null : {
         improved: scoreDelta > 0,
         text: scoreDelta === 0 ? "Highscore eingestellt" : `${scoreDelta > 0 ? "+" : "\u2212"}${Math.abs(scoreDelta)} Punkte`
       },
@@ -1866,7 +1867,7 @@
   var clamp = (value) => Math.max(0, Math.min(1, value));
   var calculateRouteProgress = (level) => {
     var _a;
-    const goal = (_a = [...level.checkpoints].sort((a, b) => b.order - a.order)[0]) == null ? void 0 : _a.position;
+    const goal = (_a = level.checkpoints.reduce((last, checkpoint) => !last || checkpoint.order > last.order ? checkpoint : last, null)) == null ? void 0 : _a.position;
     if (!goal) return 0;
     const start = level.spawn;
     const current = level.player.position;
@@ -1877,7 +1878,7 @@
   };
 
   // src/run-history.js
-  var resolveReplayLevel = (levels, progress, levelId) => levels.some(({ id }) => id === levelId) && progress.unlockedLevels.includes(levelId) ? levelId : null;
+  var resolveReplayLevel = (levels, progress, levelId) => levels.some(({ id }) => id === levelId) && Array.isArray(progress == null ? void 0 : progress.unlockedLevels) && progress.unlockedLevels.includes(levelId) ? levelId : null;
 
   // src/progress-backup.js
   var BACKUP_FORMAT = "dung-dash-progress";
@@ -1956,6 +1957,7 @@
     const checkpoints = calculateCheckpointProgress(level.checkpoints);
     return [
       `Zeit ${formatTime(stats.elapsedSeconds)}`,
+      ...stats.playedSeconds > stats.elapsedSeconds ? [`Spielzeit ohne Zeitbonus ${formatTime(stats.playedSeconds)}`] : [],
       `Fliegen ${stats.fliesCollected}/${level.flies.length}`,
       `Toiletten ${checkpoints.reached}/${checkpoints.total}`,
       `Strecke ${calculateRouteProgress(level)}%`,
@@ -2002,8 +2004,8 @@
     const missingFlies = Math.max(0, result.totalFlies - result.fliesCollected);
     if (missingFlies > 0) tips.push(`Noch ${missingFlies} Fliege${missingFlies === 1 ? "" : "n"} sammeln.`);
     if (result.falls > 0) tips.push("Ohne Treffer bleibt die Goldmedaille erreichbar.");
-    if (result.bestCombo < 4) tips.push("Fliegen schneller nacheinander sammeln, um \xD74 zu erreichen.");
-    if (result.elapsedSeconds > 75) tips.push("Unter 75 Sekunden bleiben, um die Goldzeit zu erf\xFCllen.");
+    if (result.totalFlies >= 4 && result.bestCombo < 4) tips.push("Fliegen schneller nacheinander sammeln, um \xD74 zu erreichen.");
+    if (result.elapsedSeconds > 75) tips.push("In h\xF6chstens 75 Sekunden abschlie\xDFen, um die Goldzeit zu erf\xFCllen.");
     return tips.length ? tips.slice(0, 3) : ["Perfekter Lauf \u2013 jetzt z\xE4hlt nur noch ein neuer pers\xF6nlicher Rekord!"];
   };
 
@@ -2941,7 +2943,7 @@
       ).join("") + `<p class="result-total"><span>Gesamt</span><strong>${result.score}</strong></p>`;
       const comparison = compareRunWithRecord(result, previousRecord);
       this.resultComparison.hidden = !comparison;
-      this.resultComparison.innerHTML = comparison ? `<strong>Vergleich zum bisherigen Rekord</strong><p class="${comparison.score.improved ? "improved" : "behind"}">Score: ${comparison.score.text}</p>` + (comparison.time ? `<p class="${comparison.time.improved ? "improved" : "behind"}">Zeit: ${comparison.time.text}</p>` : "") : "";
+      this.resultComparison.innerHTML = comparison ? "<strong>Vergleich zum bisherigen Rekord</strong>" + (comparison.score ? `<p class="${comparison.score.improved ? "improved" : "behind"}">Score: ${comparison.score.text}</p>` : "") + (comparison.time ? `<p class="${comparison.time.improved ? "improved" : "behind"}">Zeit: ${comparison.time.text}</p>` : "") : "";
       const analysis = analyzeRun(result);
       this.resultPerformance.hidden = false;
       this.resultPerformance.innerHTML = [

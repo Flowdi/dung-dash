@@ -2,10 +2,13 @@ import { formatTime } from "./score.js";
 
 export const compareRunWithRecord = (result, previousRecord) => {
   if (!previousRecord) return null;
-  const scoreDelta = result.score - (previousRecord.bestScore ?? 0);
-  const timeDelta = previousRecord.bestTime == null ? null : previousRecord.bestTime - result.elapsedSeconds;
+  const scoreDelta = Number.isFinite(previousRecord.bestScore) && previousRecord.bestScore >= 0
+    ? result.score - previousRecord.bestScore : null;
+  const timeDelta = Number.isFinite(previousRecord.bestTime) && previousRecord.bestTime >= 0
+    ? previousRecord.bestTime - result.elapsedSeconds : null;
+  if (scoreDelta === null && timeDelta === null) return null;
   return {
-    score: {
+    score: scoreDelta === null ? null : {
       improved: scoreDelta > 0,
       text: scoreDelta === 0 ? "Highscore eingestellt" : `${scoreDelta > 0 ? "+" : "−"}${Math.abs(scoreDelta)} Punkte`,
     },

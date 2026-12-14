@@ -827,7 +827,8 @@ export class Game {
     const comparison = compareRunWithRecord(result, previousRecord);
     this.resultComparison.hidden = !comparison;
     this.resultComparison.innerHTML = comparison
-      ? `<strong>Vergleich zum bisherigen Rekord</strong><p class="${comparison.score.improved ? "improved" : "behind"}">Score: ${comparison.score.text}</p>` +
+      ? "<strong>Vergleich zum bisherigen Rekord</strong>" +
+        (comparison.score ? `<p class="${comparison.score.improved ? "improved" : "behind"}">Score: ${comparison.score.text}</p>` : "") +
         (comparison.time ? `<p class="${comparison.time.improved ? "improved" : "behind"}">Zeit: ${comparison.time.text}</p>` : "")
       : "";
     const analysis = analyzeRun(result);

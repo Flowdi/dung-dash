@@ -1,7 +1,8 @@
 const clamp = (value) => Math.max(0, Math.min(1, value));
 
 export const calculateRouteProgress = (level) => {
-  const goal = [...level.checkpoints].sort((a, b) => b.order - a.order)[0]?.position;
+  const goal = level.checkpoints.reduce((last, checkpoint) =>
+    !last || checkpoint.order > last.order ? checkpoint : last, null)?.position;
   if (!goal) return 0;
   const start = level.spawn;
   const current = level.player.position;

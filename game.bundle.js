@@ -981,6 +981,9 @@
   var MAX_TIME_BONUS = 6e3;
   var TIME_BONUS_PER_SECOND = 40;
   var COMBO_WINDOW = 4;
+  var GOLD_TIME_LIMIT = 75;
+  var SILVER_TIME_LIMIT = 120;
+  var silverFlyTarget = (totalFlies) => Math.ceil(totalFlies * 0.75);
   var formatTime = (seconds) => {
     const numeric = Number(seconds);
     const tenths = Number.isFinite(numeric) ? Math.round(Math.max(0, numeric) * 10) : 0;
@@ -989,8 +992,8 @@
     return `${String(minutes).padStart(2, "0")}:${remainder.toFixed(1).padStart(4, "0")}`;
   };
   var calculateMedal = ({ elapsedSeconds, fliesCollected, totalFlies, falls }) => {
-    if (fliesCollected === totalFlies && elapsedSeconds <= 75 && falls === 0) return "Gold";
-    if (fliesCollected >= Math.ceil(totalFlies * 0.75) && elapsedSeconds <= 120) return "Silber";
+    if (fliesCollected === totalFlies && elapsedSeconds <= GOLD_TIME_LIMIT && falls === 0) return "Gold";
+    if (fliesCollected >= silverFlyTarget(totalFlies) && elapsedSeconds <= SILVER_TIME_LIMIT) return "Silber";
     return "Bronze";
   };
   var calculateScoreBreakdown = ({
@@ -2005,7 +2008,7 @@
     if (missingFlies > 0) tips.push(`Noch ${missingFlies} Fliege${missingFlies === 1 ? "" : "n"} sammeln.`);
     if (result.falls > 0) tips.push("Ohne Treffer bleibt die Goldmedaille erreichbar.");
     if (result.totalFlies >= 4 && result.bestCombo < 4) tips.push("Fliegen schneller nacheinander sammeln, um \xD74 zu erreichen.");
-    if (result.elapsedSeconds > 75) tips.push("In h\xF6chstens 75 Sekunden abschlie\xDFen, um die Goldzeit zu erf\xFCllen.");
+    if (result.elapsedSeconds > GOLD_TIME_LIMIT) tips.push(`In h\xF6chstens ${GOLD_TIME_LIMIT} Sekunden abschlie\xDFen, um die Goldzeit zu erf\xFCllen.`);
     return tips.length ? tips.slice(0, 3) : ["Perfekter Lauf \u2013 jetzt z\xE4hlt nur noch ein neuer pers\xF6nlicher Rekord!"];
   };
 
@@ -2037,12 +2040,12 @@
     {
       medal: "Gold",
       icon: "\u{1F947}",
-      requirement: `Alle ${totalFlies} Fliegen \xB7 h\xF6chstens 75 Sekunden \xB7 keine Treffer`
+      requirement: `Alle ${totalFlies} Fliegen \xB7 h\xF6chstens ${GOLD_TIME_LIMIT} Sekunden \xB7 keine Treffer`
     },
     {
       medal: "Silber",
       icon: "\u{1F948}",
-      requirement: `Mindestens ${Math.ceil(totalFlies * 0.75)} Fliegen \xB7 h\xF6chstens 120 Sekunden`
+      requirement: `Mindestens ${silverFlyTarget(totalFlies)} Fliegen \xB7 h\xF6chstens ${SILVER_TIME_LIMIT} Sekunden`
     },
     {
       medal: "Bronze",

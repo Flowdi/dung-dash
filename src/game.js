@@ -347,11 +347,13 @@ export class Game {
 
   selectRandomLevel() {
     const progress = this.progressStore.load();
-    this.selectedLevelId = chooseRandomUnlockedLevel(
+    const levelId = chooseRandomUnlockedLevel(
       LEVELS,
       progress.unlockedLevels,
       this.selectedLevelId
     );
+    if (!levelId) return;
+    this.selectedLevelId = levelId;
     this.progressStore.selectLevel(this.selectedLevelId);
     this.levelSelect.value = this.selectedLevelId;
     this.updateLevelDescription();

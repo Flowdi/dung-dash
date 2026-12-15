@@ -1443,6 +1443,7 @@ test("random level selection only uses unlocked alternatives", () => {
   const levels = [{ id: "first" }, { id: "second" }, { id: "locked" }];
   assert.equal(chooseRandomUnlockedLevel(levels, ["first", "second"], "first", () => 0), "second");
   assert.equal(chooseRandomUnlockedLevel(levels, ["first"], "first", () => 0.9), "first");
+  assert.equal(chooseRandomUnlockedLevel(levels, [], "first"), null);
 });
 
 test("sprite loading reports deterministic progress", async () => {

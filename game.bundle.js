@@ -1682,11 +1682,11 @@
 
   // src/level-selection.js
   var chooseRandomUnlockedLevel = (levels, unlockedLevelIds, currentLevelId, random = Math.random) => {
-    var _a, _b, _c, _d;
-    const unlocked = levels.filter(({ id }) => unlockedLevelIds.includes(id));
+    var _a, _b;
+    const unlocked = levels.filter(({ id }) => unlockedLevelIds == null ? void 0 : unlockedLevelIds.includes(id));
     const candidates = unlocked.length > 1 ? unlocked.filter(({ id }) => id !== currentLevelId) : unlocked;
-    if (candidates.length === 0) return (_b = (_a = levels[0]) == null ? void 0 : _a.id) != null ? _b : null;
-    return (_d = (_c = candidates[Math.floor(random() * candidates.length)]) == null ? void 0 : _c.id) != null ? _d : candidates[0].id;
+    if (candidates.length === 0) return null;
+    return (_b = (_a = candidates[Math.floor(random() * candidates.length)]) == null ? void 0 : _a.id) != null ? _b : candidates[0].id;
   };
 
   // src/fullscreen.js
@@ -2492,11 +2492,13 @@
     }
     selectRandomLevel() {
       const progress = this.progressStore.load();
-      this.selectedLevelId = chooseRandomUnlockedLevel(
+      const levelId = chooseRandomUnlockedLevel(
         LEVELS,
         progress.unlockedLevels,
         this.selectedLevelId
       );
+      if (!levelId) return;
+      this.selectedLevelId = levelId;
       this.progressStore.selectLevel(this.selectedLevelId);
       this.levelSelect.value = this.selectedLevelId;
       this.updateLevelDescription();

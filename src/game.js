@@ -837,6 +837,8 @@ export class Game {
     this.resultPerformance.hidden = false;
     this.resultPerformance.innerHTML = [
       ["Sammelquote", `${analysis.collectionPercent}%`],
+      ...(result.playedSeconds > result.elapsedSeconds
+        ? [["Spielzeit ohne Zeitbonus", formatTime(result.playedSeconds)]] : []),
       ["Beste Combo", `×${analysis.bestCombo}`],
       ...buildSpecialFlySummary(result.specialFlies),
       ["Lauf", analysis.perfect ? "Perfekt 🏆" : analysis.flawless ? "Fehlerfrei ✓" : `${result.falls} Treffer`],

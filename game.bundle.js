@@ -2953,6 +2953,7 @@
       this.resultPerformance.hidden = false;
       this.resultPerformance.innerHTML = [
         ["Sammelquote", `${analysis.collectionPercent}%`],
+        ...result.playedSeconds > result.elapsedSeconds ? [["Spielzeit ohne Zeitbonus", formatTime(result.playedSeconds)]] : [],
         ["Beste Combo", `\xD7${analysis.bestCombo}`],
         ...buildSpecialFlySummary(result.specialFlies),
         ["Lauf", analysis.perfect ? "Perfekt \u{1F3C6}" : analysis.flawless ? "Fehlerfrei \u2713" : `${result.falls} Treffer`]

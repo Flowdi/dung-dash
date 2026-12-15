@@ -284,6 +284,7 @@ test("collection progress handles partial, complete and empty levels", () => {
 });
 
 test("combo progress exposes a clamped countdown percentage", () => {
+  assert.deepEqual(calculateComboProgress(0.001), { active: true, percent: 1 });
   assert.deepEqual(calculateComboProgress(4), { active: true, percent: 100 });
   assert.deepEqual(calculateComboProgress(2), { active: true, percent: 50 });
   assert.deepEqual(calculateComboProgress(0), { active: false, percent: 0 });

@@ -4,6 +4,9 @@ const ALL_FLIES_BONUS = 3000;
 const MAX_TIME_BONUS = 6000;
 const TIME_BONUS_PER_SECOND = 40;
 export const COMBO_WINDOW = 4;
+export const GOLD_TIME_LIMIT = 75;
+export const SILVER_TIME_LIMIT = 120;
+export const silverFlyTarget = (totalFlies) => Math.ceil(totalFlies * 0.75);
 
 export const formatTime = (seconds) => {
   const numeric = Number(seconds);
@@ -14,8 +17,8 @@ export const formatTime = (seconds) => {
 };
 
 export const calculateMedal = ({ elapsedSeconds, fliesCollected, totalFlies, falls }) => {
-  if (fliesCollected === totalFlies && elapsedSeconds <= 75 && falls === 0) return "Gold";
-  if (fliesCollected >= Math.ceil(totalFlies * 0.75) && elapsedSeconds <= 120) return "Silber";
+  if (fliesCollected === totalFlies && elapsedSeconds <= GOLD_TIME_LIMIT && falls === 0) return "Gold";
+  if (fliesCollected >= silverFlyTarget(totalFlies) && elapsedSeconds <= SILVER_TIME_LIMIT) return "Silber";
   return "Bronze";
 };
 

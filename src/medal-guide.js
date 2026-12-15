@@ -1,13 +1,15 @@
+import { GOLD_TIME_LIMIT, SILVER_TIME_LIMIT, silverFlyTarget } from "./score.js";
+
 export const buildMedalRequirements = (totalFlies) => [
   {
     medal: "Gold",
     icon: "🥇",
-    requirement: `Alle ${totalFlies} Fliegen · höchstens 75 Sekunden · keine Treffer`,
+    requirement: `Alle ${totalFlies} Fliegen · höchstens ${GOLD_TIME_LIMIT} Sekunden · keine Treffer`,
   },
   {
     medal: "Silber",
     icon: "🥈",
-    requirement: `Mindestens ${Math.ceil(totalFlies * 0.75)} Fliegen · höchstens 120 Sekunden`,
+    requirement: `Mindestens ${silverFlyTarget(totalFlies)} Fliegen · höchstens ${SILVER_TIME_LIMIT} Sekunden`,
   },
   {
     medal: "Bronze",

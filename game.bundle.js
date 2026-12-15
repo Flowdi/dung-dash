@@ -981,6 +981,9 @@
   var MAX_TIME_BONUS = 6e3;
   var TIME_BONUS_PER_SECOND = 40;
   var COMBO_WINDOW = 4;
+  var GOLD_TIME_LIMIT = 75;
+  var SILVER_TIME_LIMIT = 120;
+  var silverFlyTarget = (totalFlies) => Math.ceil(totalFlies * 0.75);
   var formatTime = (seconds) => {
     const numeric = Number(seconds);
     const tenths = Number.isFinite(numeric) ? Math.round(Math.max(0, numeric) * 10) : 0;
@@ -989,8 +992,8 @@
     return `${String(minutes).padStart(2, "0")}:${remainder.toFixed(1).padStart(4, "0")}`;
   };
   var calculateMedal = ({ elapsedSeconds, fliesCollected, totalFlies, falls }) => {
-    if (fliesCollected === totalFlies && elapsedSeconds <= 75 && falls === 0) return "Gold";
-    if (fliesCollected >= Math.ceil(totalFlies * 0.75) && elapsedSeconds <= 120) return "Silber";
+    if (fliesCollected === totalFlies && elapsedSeconds <= GOLD_TIME_LIMIT && falls === 0) return "Gold";
+    if (fliesCollected >= silverFlyTarget(totalFlies) && elapsedSeconds <= SILVER_TIME_LIMIT) return "Silber";
     return "Bronze";
   };
   var calculateScoreBreakdown = ({
@@ -1682,11 +1685,11 @@
 
   // src/level-selection.js
   var chooseRandomUnlockedLevel = (levels, unlockedLevelIds, currentLevelId, random = Math.random) => {
-    var _a, _b, _c, _d;
-    const unlocked = levels.filter(({ id }) => unlockedLevelIds.includes(id));
+    var _a, _b;
+    const unlocked = levels.filter(({ id }) => unlockedLevelIds == null ? void 0 : unlockedLevelIds.includes(id));
     const candidates = unlocked.length > 1 ? unlocked.filter(({ id }) => id !== currentLevelId) : unlocked;
-    if (candidates.length === 0) return (_b = (_a = levels[0]) == null ? void 0 : _a.id) != null ? _b : null;
-    return (_d = (_c = candidates[Math.floor(random() * candidates.length)]) == null ? void 0 : _c.id) != null ? _d : candidates[0].id;
+    if (candidates.length === 0) return null;
+    return (_b = (_a = candidates[Math.floor(random() * candidates.length)]) == null ? void 0 : _a.id) != null ? _b : candidates[0].id;
   };
 
   // src/fullscreen.js
@@ -1980,7 +1983,7 @@
   // src/combo-progress.js
   var calculateComboProgress = (remaining) => ({
     active: remaining > 0,
-    percent: Math.round(Math.max(0, Math.min(1, remaining / COMBO_WINDOW)) * 100)
+    percent: remaining > 0 ? Math.max(1, Math.round(Math.min(1, remaining / COMBO_WINDOW) * 100)) : 0
   });
 
   // src/collection-progress.js
@@ -2005,7 +2008,7 @@
     if (missingFlies > 0) tips.push(`Noch ${missingFlies} Fliege${missingFlies === 1 ? "" : "n"} sammeln.`);
     if (result.falls > 0) tips.push("Ohne Treffer bleibt die Goldmedaille erreichbar.");
     if (result.totalFlies >= 4 && result.bestCombo < 4) tips.push("Fliegen schneller nacheinander sammeln, um \xD74 zu erreichen.");
-    if (result.elapsedSeconds > 75) tips.push("In h\xF6chstens 75 Sekunden abschlie\xDFen, um die Goldzeit zu erf\xFCllen.");
+    if (result.elapsedSeconds > GOLD_TIME_LIMIT) tips.push(`In h\xF6chstens ${GOLD_TIME_LIMIT} Sekunden abschlie\xDFen, um die Goldzeit zu erf\xFCllen.`);
     return tips.length ? tips.slice(0, 3) : ["Perfekter Lauf \u2013 jetzt z\xE4hlt nur noch ein neuer pers\xF6nlicher Rekord!"];
   };
 
@@ -2037,12 +2040,12 @@
     {
       medal: "Gold",
       icon: "\u{1F947}",
-      requirement: `Alle ${totalFlies} Fliegen \xB7 h\xF6chstens 75 Sekunden \xB7 keine Treffer`
+      requirement: `Alle ${totalFlies} Fliegen \xB7 h\xF6chstens ${GOLD_TIME_LIMIT} Sekunden \xB7 keine Treffer`
     },
     {
       medal: "Silber",
       icon: "\u{1F948}",
-      requirement: `Mindestens ${Math.ceil(totalFlies * 0.75)} Fliegen \xB7 h\xF6chstens 120 Sekunden`
+      requirement: `Mindestens ${silverFlyTarget(totalFlies)} Fliegen \xB7 h\xF6chstens ${SILVER_TIME_LIMIT} Sekunden`
     },
     {
       medal: "Bronze",
@@ -2492,11 +2495,13 @@
     }
     selectRandomLevel() {
       const progress = this.progressStore.load();
-      this.selectedLevelId = chooseRandomUnlockedLevel(
+      const levelId = chooseRandomUnlockedLevel(
         LEVELS,
         progress.unlockedLevels,
         this.selectedLevelId
       );
+      if (!levelId) return;
+      this.selectedLevelId = levelId;
       this.progressStore.selectLevel(this.selectedLevelId);
       this.levelSelect.value = this.selectedLevelId;
       this.updateLevelDescription();
@@ -2836,7 +2841,7 @@
       this.scorePaceElement.className = `score-pace${scorePace.ahead ? " ahead" : ""}`;
       this.runFallsElement.textContent = String(this.stats.falls);
       const projectedMedal = projectCurrentMedal(this.stats, (_g = (_f = this.level) == null ? void 0 : _f.flies.length) != null ? _g : 0);
-      this.medalProjectionElement.textContent = `Aktuelle Medaille: ${projectedMedal}`;
+      this.medalProjectionElement.textContent = `Medaille bei Abschluss: ${projectedMedal}`;
       this.medalProjectionElement.className = `medal-projection ${projectedMedal.toLowerCase()}`;
       this.comboElement.textContent = this.stats.combo > 1 ? `Combo \xD7${this.stats.combo}` : "";
       const comboProgress = calculateComboProgress(this.stats.comboRemaining);
@@ -2948,6 +2953,7 @@
       this.resultPerformance.hidden = false;
       this.resultPerformance.innerHTML = [
         ["Sammelquote", `${analysis.collectionPercent}%`],
+        ...result.playedSeconds > result.elapsedSeconds ? [["Spielzeit ohne Zeitbonus", formatTime(result.playedSeconds)]] : [],
         ["Beste Combo", `\xD7${analysis.bestCombo}`],
         ...buildSpecialFlySummary(result.specialFlies),
         ["Lauf", analysis.perfect ? "Perfekt \u{1F3C6}" : analysis.flawless ? "Fehlerfrei \u2713" : `${result.falls} Treffer`]

@@ -2841,7 +2841,7 @@
       this.scorePaceElement.className = `score-pace${scorePace.ahead ? " ahead" : ""}`;
       this.runFallsElement.textContent = String(this.stats.falls);
       const projectedMedal = projectCurrentMedal(this.stats, (_g = (_f = this.level) == null ? void 0 : _f.flies.length) != null ? _g : 0);
-      this.medalProjectionElement.textContent = `Aktuelle Medaille: ${projectedMedal}`;
+      this.medalProjectionElement.textContent = `Medaille bei Abschluss: ${projectedMedal}`;
       this.medalProjectionElement.className = `medal-projection ${projectedMedal.toLowerCase()}`;
       this.comboElement.textContent = this.stats.combo > 1 ? `Combo \xD7${this.stats.combo}` : "";
       const comboProgress = calculateComboProgress(this.stats.comboRemaining);

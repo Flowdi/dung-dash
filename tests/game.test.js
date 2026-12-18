@@ -1400,6 +1400,40 @@ test("the campaign ends with two substantial expert levels", () => {
   assert.equal(finalPlatforms.every((platform) => platform[2] === undefined), true);
 });
 
+test("level dimensions must be finite numbers", () => {
+  for (const width of [Infinity, "800", 0]) {
+    assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], width }]), /Ungültige Levelgröße/);
+  }
+});
+
+test("level IDs must be nonempty strings", () => {
+  assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], id: " " }]), /Level-ID/);
+  assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], id: 1 }]), /Level-ID/);
+});
+
+test("mission identifiers and targets must be usable", () => {
+  const level = LEVELS[0];
+  for (const change of [{ id: "" }, { target: Infinity }, { target: "5" }]) {
+    const missions = [{ ...level.missions[0], ...change }, ...level.missions.slice(1)];
+    assert.throws(() => validateLevelDefinitions([{ ...level, missions }]), /Ungültige Missionen/);
+  }
+});
+
+test("each level must provide a finish checkpoint", () => {
+  assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], checkpoints: [] }]), /Ziel-Checkpoint/);
+});
+
+test("unknown collectible and hazard types fail validation", () => {
+  const level = LEVELS[0];
+  assert.throws(() => validateLevelDefinitions([{ ...level, flies: [[10, 10, "mystery"]] }]), /Fliegentyp/);
+  assert.throws(() => validateLevelDefinitions([{ ...level, hazards: [[10, 10, "mystery"]] }]), /Gefahrentyp/);
+});
+
+test("level direction accepts only supported modes", () => {
+  assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], mode: "sideways" }]), /Levelrichtung/);
+  assert.doesNotThrow(() => validateLevelDefinitions([{ ...LEVELS[0], mode: "horizontal" }]));
+});
+
 test("invalid level data fails fast with a useful error", () => {
   const invalid = [{
     id: "broken", width: 800, difficulty: 1, spawn: { x: 0, y: 0 }, theme: { background: "bg", atlas: "atlas" },

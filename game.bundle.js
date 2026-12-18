@@ -461,6 +461,8 @@
     "one-way"
   ]);
   var MISSION_TYPES = /* @__PURE__ */ new Set(["time", "flies", "combo", "score"]);
+  var FLY_TYPES = /* @__PURE__ */ new Set([void 0, "normal", "gold", "time"]);
+  var HAZARD_TYPES = /* @__PURE__ */ new Set(["brush", "water"]);
   var assertPointInLevel = (level, point, label) => {
     var _a;
     const [x, y] = point;
@@ -472,10 +474,16 @@
   var validateLevelDefinitions = (levels) => {
     const ids = /* @__PURE__ */ new Set();
     levels.forEach((level) => {
-      var _a, _b, _c, _d;
-      if (!level.id || ids.has(level.id)) throw new Error(`Ung\xFCltige oder doppelte Level-ID: ${level.id}`);
+      var _a, _b, _c, _d, _e;
+      if (typeof level.id !== "string" || !level.id.trim() || ids.has(level.id)) {
+        throw new Error(`Ung\xFCltige oder doppelte Level-ID: ${level.id}`);
+      }
       ids.add(level.id);
-      if (!(level.width > 0) || !(((_a = level.height) != null ? _a : 800) > 0)) {
+      if (level.mode !== void 0 && level.mode !== "horizontal" && level.mode !== "vertical") {
+        throw new Error(`Unbekannte Levelrichtung: ${level.id}`);
+      }
+      const height = (_a = level.height) != null ? _a : 800;
+      if (!Number.isFinite(level.width) || level.width <= 0 || !Number.isFinite(height) || height <= 0) {
         throw new Error(`Ung\xFCltige Levelgr\xF6\xDFe: ${level.id}`);
       }
       if (!Number.isInteger(level.difficulty) || level.difficulty < 1 || level.difficulty > 5) {
@@ -487,20 +495,27 @@
       if (!Array.isArray(level.missions) || level.missions.length !== 3) {
         throw new Error(`Jedes Level ben\xF6tigt drei Missionen: ${level.id}`);
       }
-      const missionIds = new Set(level.missions.map(({ id }) => id));
+      const missionIds = new Set(level.missions.map((mission) => mission == null ? void 0 : mission.id));
       if (missionIds.size !== level.missions.length || level.missions.some(
-        ({ type, target }) => !MISSION_TYPES.has(type) || !(target > 0)
+        (mission) => typeof (mission == null ? void 0 : mission.id) !== "string" || !mission.id.trim() || !MISSION_TYPES.has(mission.type) || !Number.isFinite(mission.target) || mission.target <= 0
       )) {
         throw new Error(`Ung\xFCltige Missionen: ${level.id}`);
       }
       if (level.platforms.some((platform) => !PLATFORM_TYPES.has(platform[2]))) {
         throw new Error(`Unbekannter Plattformtyp: ${level.id}`);
       }
+      if (level.flies.some((fly) => !FLY_TYPES.has(fly[2]))) {
+        throw new Error(`Unbekannter Fliegentyp: ${level.id}`);
+      }
+      if (((_d = level.hazards) != null ? _d : []).some((hazard) => !HAZARD_TYPES.has(hazard[2]))) {
+        throw new Error(`Unbekannter Gefahrentyp: ${level.id}`);
+      }
       assertPointInLevel(level, [level.spawn.x, level.spawn.y], "Spawnpunkt");
       level.platforms.forEach((point) => assertPointInLevel(level, point, "Plattform"));
       level.flies.forEach((point) => assertPointInLevel(level, point, "Fliege"));
       level.checkpoints.forEach((point) => assertPointInLevel(level, point, "Checkpoint"));
-      ((_d = level.hazards) != null ? _d : []).forEach((point) => assertPointInLevel(level, point, "Gefahr"));
+      ((_e = level.hazards) != null ? _e : []).forEach((point) => assertPointInLevel(level, point, "Gefahr"));
+      if (!level.checkpoints.length) throw new Error(`Level ben\xF6tigt einen Ziel-Checkpoint: ${level.id}`);
       const checkpointOrders = level.checkpoints.map((checkpoint) => checkpoint[2]);
       if (checkpointOrders.some((order, index) => order !== index + 1)) {
         throw new Error(`Checkpoint-Reihenfolge ist ung\xFCltig: ${level.id}`);

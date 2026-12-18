@@ -21,6 +21,9 @@ export const validateLevelDefinitions = (levels) => {
       throw new Error(`Ungültige oder doppelte Level-ID: ${level.id}`);
     }
     ids.add(level.id);
+    if (level.mode !== undefined && level.mode !== "horizontal" && level.mode !== "vertical") {
+      throw new Error(`Unbekannte Levelrichtung: ${level.id}`);
+    }
     const height = level.height ?? 800;
     if (!Number.isFinite(level.width) || level.width <= 0 || !Number.isFinite(height) || height <= 0) {
       throw new Error(`Ungültige Levelgröße: ${level.id}`);

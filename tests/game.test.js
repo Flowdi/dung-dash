@@ -1429,6 +1429,11 @@ test("unknown collectible and hazard types fail validation", () => {
   assert.throws(() => validateLevelDefinitions([{ ...level, hazards: [[10, 10, "mystery"]] }]), /Gefahrentyp/);
 });
 
+test("level direction accepts only supported modes", () => {
+  assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], mode: "sideways" }]), /Levelrichtung/);
+  assert.doesNotThrow(() => validateLevelDefinitions([{ ...LEVELS[0], mode: "horizontal" }]));
+});
+
 test("invalid level data fails fast with a useful error", () => {
   const invalid = [{
     id: "broken", width: 800, difficulty: 1, spawn: { x: 0, y: 0 }, theme: { background: "bg", atlas: "atlas" },

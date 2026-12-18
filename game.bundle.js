@@ -479,6 +479,9 @@
         throw new Error(`Ung\xFCltige oder doppelte Level-ID: ${level.id}`);
       }
       ids.add(level.id);
+      if (level.mode !== void 0 && level.mode !== "horizontal" && level.mode !== "vertical") {
+        throw new Error(`Unbekannte Levelrichtung: ${level.id}`);
+      }
       const height = (_a = level.height) != null ? _a : 800;
       if (!Number.isFinite(level.width) || level.width <= 0 || !Number.isFinite(height) || height <= 0) {
         throw new Error(`Ung\xFCltige Levelgr\xF6\xDFe: ${level.id}`);

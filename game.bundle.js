@@ -473,7 +473,9 @@
     const ids = /* @__PURE__ */ new Set();
     levels.forEach((level) => {
       var _a, _b, _c, _d;
-      if (!level.id || ids.has(level.id)) throw new Error(`Ung\xFCltige oder doppelte Level-ID: ${level.id}`);
+      if (typeof level.id !== "string" || !level.id.trim() || ids.has(level.id)) {
+        throw new Error(`Ung\xFCltige oder doppelte Level-ID: ${level.id}`);
+      }
       ids.add(level.id);
       const height = (_a = level.height) != null ? _a : 800;
       if (!Number.isFinite(level.width) || level.width <= 0 || !Number.isFinite(height) || height <= 0) {

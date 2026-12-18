@@ -1406,6 +1406,11 @@ test("level dimensions must be finite numbers", () => {
   }
 });
 
+test("level IDs must be nonempty strings", () => {
+  assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], id: " " }]), /Level-ID/);
+  assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], id: 1 }]), /Level-ID/);
+});
+
 test("invalid level data fails fast with a useful error", () => {
   const invalid = [{
     id: "broken", width: 800, difficulty: 1, spawn: { x: 0, y: 0 }, theme: { background: "bg", atlas: "atlas" },

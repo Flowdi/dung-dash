@@ -15,7 +15,9 @@ const assertPointInLevel = (level, point, label) => {
 export const validateLevelDefinitions = (levels) => {
   const ids = new Set();
   levels.forEach((level) => {
-    if (!level.id || ids.has(level.id)) throw new Error(`Ungültige oder doppelte Level-ID: ${level.id}`);
+    if (typeof level.id !== "string" || !level.id.trim() || ids.has(level.id)) {
+      throw new Error(`Ungültige oder doppelte Level-ID: ${level.id}`);
+    }
     ids.add(level.id);
     const height = level.height ?? 800;
     if (!Number.isFinite(level.width) || level.width <= 0 || !Number.isFinite(height) || height <= 0) {

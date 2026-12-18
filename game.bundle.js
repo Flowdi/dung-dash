@@ -490,9 +490,9 @@
       if (!Array.isArray(level.missions) || level.missions.length !== 3) {
         throw new Error(`Jedes Level ben\xF6tigt drei Missionen: ${level.id}`);
       }
-      const missionIds = new Set(level.missions.map(({ id }) => id));
+      const missionIds = new Set(level.missions.map((mission) => mission == null ? void 0 : mission.id));
       if (missionIds.size !== level.missions.length || level.missions.some(
-        ({ type, target }) => !MISSION_TYPES.has(type) || !(target > 0)
+        (mission) => typeof (mission == null ? void 0 : mission.id) !== "string" || !mission.id.trim() || !MISSION_TYPES.has(mission.type) || !Number.isFinite(mission.target) || mission.target <= 0
       )) {
         throw new Error(`Ung\xFCltige Missionen: ${level.id}`);
       }

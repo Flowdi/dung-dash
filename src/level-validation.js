@@ -32,9 +32,10 @@ export const validateLevelDefinitions = (levels) => {
     if (!Array.isArray(level.missions) || level.missions.length !== 3) {
       throw new Error(`Jedes Level benötigt drei Missionen: ${level.id}`);
     }
-    const missionIds = new Set(level.missions.map(({ id }) => id));
-    if (missionIds.size !== level.missions.length || level.missions.some(({ type, target }) =>
-      !MISSION_TYPES.has(type) || !(target > 0)
+    const missionIds = new Set(level.missions.map((mission) => mission?.id));
+    if (missionIds.size !== level.missions.length || level.missions.some((mission) =>
+      typeof mission?.id !== "string" || !mission.id.trim() || !MISSION_TYPES.has(mission.type) ||
+      !Number.isFinite(mission.target) || mission.target <= 0
     )) {
       throw new Error(`Ungültige Missionen: ${level.id}`);
     }

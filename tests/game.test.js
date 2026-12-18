@@ -1411,6 +1411,14 @@ test("level IDs must be nonempty strings", () => {
   assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], id: 1 }]), /Level-ID/);
 });
 
+test("mission identifiers and targets must be usable", () => {
+  const level = LEVELS[0];
+  for (const change of [{ id: "" }, { target: Infinity }, { target: "5" }]) {
+    const missions = [{ ...level.missions[0], ...change }, ...level.missions.slice(1)];
+    assert.throws(() => validateLevelDefinitions([{ ...level, missions }]), /Ungültige Missionen/);
+  }
+});
+
 test("invalid level data fails fast with a useful error", () => {
   const invalid = [{
     id: "broken", width: 800, difficulty: 1, spawn: { x: 0, y: 0 }, theme: { background: "bg", atlas: "atlas" },

@@ -461,6 +461,8 @@
     "one-way"
   ]);
   var MISSION_TYPES = /* @__PURE__ */ new Set(["time", "flies", "combo", "score"]);
+  var FLY_TYPES = /* @__PURE__ */ new Set([void 0, "normal", "gold", "time"]);
+  var HAZARD_TYPES = /* @__PURE__ */ new Set(["brush", "water"]);
   var assertPointInLevel = (level, point, label) => {
     var _a;
     const [x, y] = point;
@@ -472,7 +474,7 @@
   var validateLevelDefinitions = (levels) => {
     const ids = /* @__PURE__ */ new Set();
     levels.forEach((level) => {
-      var _a, _b, _c, _d;
+      var _a, _b, _c, _d, _e;
       if (typeof level.id !== "string" || !level.id.trim() || ids.has(level.id)) {
         throw new Error(`Ung\xFCltige oder doppelte Level-ID: ${level.id}`);
       }
@@ -499,11 +501,17 @@
       if (level.platforms.some((platform) => !PLATFORM_TYPES.has(platform[2]))) {
         throw new Error(`Unbekannter Plattformtyp: ${level.id}`);
       }
+      if (level.flies.some((fly) => !FLY_TYPES.has(fly[2]))) {
+        throw new Error(`Unbekannter Fliegentyp: ${level.id}`);
+      }
+      if (((_d = level.hazards) != null ? _d : []).some((hazard) => !HAZARD_TYPES.has(hazard[2]))) {
+        throw new Error(`Unbekannter Gefahrentyp: ${level.id}`);
+      }
       assertPointInLevel(level, [level.spawn.x, level.spawn.y], "Spawnpunkt");
       level.platforms.forEach((point) => assertPointInLevel(level, point, "Plattform"));
       level.flies.forEach((point) => assertPointInLevel(level, point, "Fliege"));
       level.checkpoints.forEach((point) => assertPointInLevel(level, point, "Checkpoint"));
-      ((_d = level.hazards) != null ? _d : []).forEach((point) => assertPointInLevel(level, point, "Gefahr"));
+      ((_e = level.hazards) != null ? _e : []).forEach((point) => assertPointInLevel(level, point, "Gefahr"));
       if (!level.checkpoints.length) throw new Error(`Level ben\xF6tigt einen Ziel-Checkpoint: ${level.id}`);
       const checkpointOrders = level.checkpoints.map((checkpoint) => checkpoint[2]);
       if (checkpointOrders.some((order, index) => order !== index + 1)) {

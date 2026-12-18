@@ -3,6 +3,8 @@ const PLATFORM_TYPES = new Set([
   "timed", "conveyor-left", "conveyor-right", "one-way",
 ]);
 const MISSION_TYPES = new Set(["time", "flies", "combo", "score"]);
+const FLY_TYPES = new Set([undefined, "normal", "gold", "time"]);
+const HAZARD_TYPES = new Set(["brush", "water"]);
 
 const assertPointInLevel = (level, point, label) => {
   const [x, y] = point;
@@ -41,6 +43,12 @@ export const validateLevelDefinitions = (levels) => {
     }
     if (level.platforms.some((platform) => !PLATFORM_TYPES.has(platform[2]))) {
       throw new Error(`Unbekannter Plattformtyp: ${level.id}`);
+    }
+    if (level.flies.some((fly) => !FLY_TYPES.has(fly[2]))) {
+      throw new Error(`Unbekannter Fliegentyp: ${level.id}`);
+    }
+    if ((level.hazards ?? []).some((hazard) => !HAZARD_TYPES.has(hazard[2]))) {
+      throw new Error(`Unbekannter Gefahrentyp: ${level.id}`);
     }
     assertPointInLevel(level, [level.spawn.x, level.spawn.y], "Spawnpunkt");
     level.platforms.forEach((point) => assertPointInLevel(level, point, "Plattform"));

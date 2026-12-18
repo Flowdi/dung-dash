@@ -17,7 +17,8 @@ export const validateLevelDefinitions = (levels) => {
   levels.forEach((level) => {
     if (!level.id || ids.has(level.id)) throw new Error(`Ungültige oder doppelte Level-ID: ${level.id}`);
     ids.add(level.id);
-    if (!(level.width > 0) || !((level.height ?? 800) > 0)) {
+    const height = level.height ?? 800;
+    if (!Number.isFinite(level.width) || level.width <= 0 || !Number.isFinite(height) || height <= 0) {
       throw new Error(`Ungültige Levelgröße: ${level.id}`);
     }
     if (!Number.isInteger(level.difficulty) || level.difficulty < 1 || level.difficulty > 5) {

@@ -475,7 +475,8 @@
       var _a, _b, _c, _d;
       if (!level.id || ids.has(level.id)) throw new Error(`Ung\xFCltige oder doppelte Level-ID: ${level.id}`);
       ids.add(level.id);
-      if (!(level.width > 0) || !(((_a = level.height) != null ? _a : 800) > 0)) {
+      const height = (_a = level.height) != null ? _a : 800;
+      if (!Number.isFinite(level.width) || level.width <= 0 || !Number.isFinite(height) || height <= 0) {
         throw new Error(`Ung\xFCltige Levelgr\xF6\xDFe: ${level.id}`);
       }
       if (!Number.isInteger(level.difficulty) || level.difficulty < 1 || level.difficulty > 5) {

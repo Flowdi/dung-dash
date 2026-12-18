@@ -1400,6 +1400,12 @@ test("the campaign ends with two substantial expert levels", () => {
   assert.equal(finalPlatforms.every((platform) => platform[2] === undefined), true);
 });
 
+test("level dimensions must be finite numbers", () => {
+  for (const width of [Infinity, "800", 0]) {
+    assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], width }]), /Ungültige Levelgröße/);
+  }
+});
+
 test("invalid level data fails fast with a useful error", () => {
   const invalid = [{
     id: "broken", width: 800, difficulty: 1, spawn: { x: 0, y: 0 }, theme: { background: "bg", atlas: "atlas" },

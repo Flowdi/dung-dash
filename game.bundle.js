@@ -504,6 +504,7 @@
       level.flies.forEach((point) => assertPointInLevel(level, point, "Fliege"));
       level.checkpoints.forEach((point) => assertPointInLevel(level, point, "Checkpoint"));
       ((_d = level.hazards) != null ? _d : []).forEach((point) => assertPointInLevel(level, point, "Gefahr"));
+      if (!level.checkpoints.length) throw new Error(`Level ben\xF6tigt einen Ziel-Checkpoint: ${level.id}`);
       const checkpointOrders = level.checkpoints.map((checkpoint) => checkpoint[2]);
       if (checkpointOrders.some((order, index) => order !== index + 1)) {
         throw new Error(`Checkpoint-Reihenfolge ist ung\xFCltig: ${level.id}`);

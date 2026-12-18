@@ -47,6 +47,7 @@ export const validateLevelDefinitions = (levels) => {
     level.flies.forEach((point) => assertPointInLevel(level, point, "Fliege"));
     level.checkpoints.forEach((point) => assertPointInLevel(level, point, "Checkpoint"));
     (level.hazards ?? []).forEach((point) => assertPointInLevel(level, point, "Gefahr"));
+    if (!level.checkpoints.length) throw new Error(`Level benötigt einen Ziel-Checkpoint: ${level.id}`);
     const checkpointOrders = level.checkpoints.map((checkpoint) => checkpoint[2]);
     if (checkpointOrders.some((order, index) => order !== index + 1)) {
       throw new Error(`Checkpoint-Reihenfolge ist ungültig: ${level.id}`);

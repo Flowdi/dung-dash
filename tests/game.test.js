@@ -1419,6 +1419,10 @@ test("mission identifiers and targets must be usable", () => {
   }
 });
 
+test("each level must provide a finish checkpoint", () => {
+  assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], checkpoints: [] }]), /Ziel-Checkpoint/);
+});
+
 test("invalid level data fails fast with a useful error", () => {
   const invalid = [{
     id: "broken", width: 800, difficulty: 1, spawn: { x: 0, y: 0 }, theme: { background: "bg", atlas: "atlas" },

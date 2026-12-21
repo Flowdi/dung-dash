@@ -20,7 +20,7 @@ export const createLevel = (levelId) => {
     platforms: definition.platforms.map(([x, y, type = "normal", options = {}]) =>
       new Platform(x, y, type, options)
     ),
-    blockades: definition.blockades.map(([x, y]) => new Blockade(x, y)),
+    blockades: (definition.blockades ?? []).map(([x, y]) => new Blockade(x, y)),
     flies: definition.flies.map(([x, y, type = "normal"]) => new Fly(x, y, type)),
     checkpoints: definition.checkpoints.map(([x, y, order]) => new CheckPoint(x, y, order)),
     hazards: (definition.hazards ?? []).map(([x, y, type, options = {}]) =>

@@ -1434,6 +1434,55 @@ test("level direction accepts only supported modes", () => {
   assert.doesNotThrow(() => validateLevelDefinitions([{ ...LEVELS[0], mode: "horizontal" }]));
 });
 
+test("Require a nonempty campaign", () => {
+  assert.throws(() => validateLevelDefinitions([]), /mindestens ein Level/);
+});
+
+test("Report missing level objects explicitly", () => {
+  assert.throws(() => validateLevelDefinitions([null]), /Ungültige Leveldefinition/);
+});
+
+test("Identify missing spawn coordinates", () => {
+  assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], spawn: null }]), /Spawnpunkt.*bathroom-run/);
+});
+
+test("Validate blockade coordinates", () => {
+  assert.doesNotThrow(() => validateLevelDefinitions([{ ...LEVELS[0], blockades: [[10, -10]] }]));
+  assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], blockades: [[-1, 200]] }]), /Hindernis liegt außerhalb/);
+});
+
+test("Require usable theme asset names", () => {
+  assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], theme: { background: " ", atlas: "atlas" } }]), /Unvollständiges Levelthema/);
+});
+
+test("Validate level object lists and coordinate tuples", () => {
+  assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], platforms: [null] }]), /Objektliste \(platforms\)/);
+});
+
+test("Reject malformed platform and hazard options", () => {
+  assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], platforms: [[10, 10, "normal", null]] }]), /Optionen für Plattform/);
+});
+
+test("Validate moving platform range and speed", () => {
+  assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], platforms: [[10, 10, "moving-x", { speed: 0 }]] }]), /Bewegungsparameter/);
+});
+
+test("Validate timed platform cycles", () => {
+  assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], platforms: [[10, 10, "timed", { activeDuration: 0 }]] }]), /Ungültiger Plattform-Zeitzyklus/);
+});
+
+test("Validate fragile platform recovery times", () => {
+  assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], platforms: [[10, 10, "fragile", { respawnDuration: -1 }]] }]), /Ungültige Bruchplattform-Zeiten/);
+});
+
+test("Validate conveyor speed and direction settings", () => {
+  assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], platforms: [[10, 10, "conveyor-right", { surfaceSpeed: -10 }]] }]), /Ungültige Förderband-Geschwindigkeit/);
+});
+
+test("Validate hazard dimensions and water timing", () => {
+  assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], hazards: [[10, 10, "water", { width: Infinity }]] }]), /Ungültige Gefahrenparameter/);
+});
+
 test("invalid level data fails fast with a useful error", () => {
   const invalid = [{
     id: "broken", width: 800, difficulty: 1, spawn: { x: 0, y: 0 }, theme: { background: "bg", atlas: "atlas" },

@@ -463,18 +463,23 @@
   var MISSION_TYPES = /* @__PURE__ */ new Set(["time", "flies", "combo", "score"]);
   var FLY_TYPES = /* @__PURE__ */ new Set([void 0, "normal", "gold", "time"]);
   var HAZARD_TYPES = /* @__PURE__ */ new Set(["brush", "water"]);
-  var assertPointInLevel = (level, point, label) => {
+  var validOptions = (options = {}, positive = [], nonnegative = []) => positive.every((key) => options[key] === void 0 || Number.isFinite(options[key]) && options[key] > 0) && nonnegative.every((key) => options[key] === void 0 || Number.isFinite(options[key]) && options[key] >= 0);
+  var assertPointInLevel = (level, point, label, minY = 0) => {
     var _a;
     const [x, y] = point;
     const height = (_a = level.height) != null ? _a : 800;
-    if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > level.width || y < 0 || y > height) {
+    if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > level.width || y < minY || y > height) {
       throw new Error(`${label} liegt au\xDFerhalb des Levels: ${level.id}`);
     }
   };
   var validateLevelDefinitions = (levels) => {
+    if (!Array.isArray(levels) || !levels.length) throw new Error("Die Kampagne ben\xF6tigt mindestens ein Level.");
     const ids = /* @__PURE__ */ new Set();
     levels.forEach((level) => {
-      var _a, _b, _c, _d, _e;
+      var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l;
+      if (!level || typeof level !== "object" || Array.isArray(level)) {
+        throw new Error("Ung\xFCltige Leveldefinition.");
+      }
       if (typeof level.id !== "string" || !level.id.trim() || ids.has(level.id)) {
         throw new Error(`Ung\xFCltige oder doppelte Level-ID: ${level.id}`);
       }
@@ -489,7 +494,7 @@
       if (!Number.isInteger(level.difficulty) || level.difficulty < 1 || level.difficulty > 5) {
         throw new Error(`Ung\xFCltiger Schwierigkeitsgrad: ${level.id}`);
       }
-      if (!((_b = level.theme) == null ? void 0 : _b.background) || !((_c = level.theme) == null ? void 0 : _c.atlas)) {
+      if (![(_b = level.theme) == null ? void 0 : _b.background, (_c = level.theme) == null ? void 0 : _c.atlas].every((asset) => typeof asset === "string" && asset.trim())) {
         throw new Error(`Unvollst\xE4ndiges Levelthema: ${level.id}`);
       }
       if (!Array.isArray(level.missions) || level.missions.length !== 3) {
@@ -501,20 +506,53 @@
       )) {
         throw new Error(`Ung\xFCltige Missionen: ${level.id}`);
       }
+      const groups = {
+        platforms: level.platforms,
+        flies: level.flies,
+        checkpoints: level.checkpoints,
+        blockades: (_d = level.blockades) != null ? _d : [],
+        hazards: (_e = level.hazards) != null ? _e : []
+      };
+      for (const [group, entries] of Object.entries(groups)) {
+        if (!Array.isArray(entries) || entries.some((entry) => !Array.isArray(entry) || entry.length < 2)) {
+          throw new Error(`Ung\xFCltige Objektliste (${group}): ${level.id}`);
+        }
+      }
       if (level.platforms.some((platform) => !PLATFORM_TYPES.has(platform[2]))) {
         throw new Error(`Unbekannter Plattformtyp: ${level.id}`);
       }
       if (level.flies.some((fly) => !FLY_TYPES.has(fly[2]))) {
         throw new Error(`Unbekannter Fliegentyp: ${level.id}`);
       }
-      if (((_d = level.hazards) != null ? _d : []).some((hazard) => !HAZARD_TYPES.has(hazard[2]))) {
+      if (((_f = level.hazards) != null ? _f : []).some((hazard) => !HAZARD_TYPES.has(hazard[2]))) {
         throw new Error(`Unbekannter Gefahrentyp: ${level.id}`);
       }
-      assertPointInLevel(level, [level.spawn.x, level.spawn.y], "Spawnpunkt");
+      assertPointInLevel(level, [(_g = level.spawn) == null ? void 0 : _g.x, (_h = level.spawn) == null ? void 0 : _h.y], "Spawnpunkt");
       level.platforms.forEach((point) => assertPointInLevel(level, point, "Plattform"));
+      ((_i = level.blockades) != null ? _i : []).forEach((point) => assertPointInLevel(level, point, "Hindernis", -199));
       level.flies.forEach((point) => assertPointInLevel(level, point, "Fliege"));
       level.checkpoints.forEach((point) => assertPointInLevel(level, point, "Checkpoint"));
-      ((_e = level.hazards) != null ? _e : []).forEach((point) => assertPointInLevel(level, point, "Gefahr"));
+      ((_j = level.hazards) != null ? _j : []).forEach((point) => assertPointInLevel(level, point, "Gefahr"));
+      for (const [label, entries] of [["Plattform", level.platforms], ["Gefahr", (_k = level.hazards) != null ? _k : []]]) {
+        if (entries.some(([, , , options]) => options !== void 0 && (!options || typeof options !== "object" || Array.isArray(options)))) {
+          throw new Error(`Ung\xFCltige Optionen f\xFCr ${label}: ${level.id}`);
+        }
+      }
+      if (level.platforms.some(([, , type, options]) => (type === "moving-x" || type === "moving-y") && !validOptions(options, ["range", "speed"], ["phase"]))) {
+        throw new Error(`Ung\xFCltige Bewegungsparameter: ${level.id}`);
+      }
+      if (level.platforms.some(([, , type, options]) => type === "timed" && !validOptions(options, ["activeDuration", "inactiveDuration"], ["phase"]))) {
+        throw new Error(`Ung\xFCltiger Plattform-Zeitzyklus: ${level.id}`);
+      }
+      if (level.platforms.some(([, , type, options]) => type === "fragile" && !validOptions(options, ["respawnDuration"], ["breakDelay"]))) {
+        throw new Error(`Ung\xFCltige Bruchplattform-Zeiten: ${level.id}`);
+      }
+      if (level.platforms.some(([, , type, options]) => (type === "conveyor-left" || type === "conveyor-right") && !validOptions(options, ["surfaceSpeed"], []))) {
+        throw new Error(`Ung\xFCltige F\xF6rderband-Geschwindigkeit: ${level.id}`);
+      }
+      if (((_l = level.hazards) != null ? _l : []).some(([, , type, options]) => !validOptions(options, ["width", "height", ...type === "water" ? ["activeDuration", "inactiveDuration"] : []], ["phase"]))) {
+        throw new Error(`Ung\xFCltige Gefahrenparameter: ${level.id}`);
+      }
       if (!level.checkpoints.length) throw new Error(`Level ben\xF6tigt einen Ziel-Checkpoint: ${level.id}`);
       const checkpointOrders = level.checkpoints.map((checkpoint) => checkpoint[2]);
       if (checkpointOrders.some((order, index) => order !== index + 1)) {
@@ -962,7 +1000,7 @@
 
   // src/level.js
   var createLevel = (levelId) => {
-    var _a, _b, _c, _d;
+    var _a, _b, _c, _d, _e;
     const definition = getLevelDefinition(levelId);
     return {
       id: definition.id,
@@ -980,10 +1018,10 @@
       platforms: definition.platforms.map(
         ([x, y, type = "normal", options = {}]) => new Platform(x, y, type, options)
       ),
-      blockades: definition.blockades.map(([x, y]) => new Blockade(x, y)),
+      blockades: ((_d = definition.blockades) != null ? _d : []).map(([x, y]) => new Blockade(x, y)),
       flies: definition.flies.map(([x, y, type = "normal"]) => new Fly(x, y, type)),
       checkpoints: definition.checkpoints.map(([x, y, order]) => new CheckPoint(x, y, order)),
-      hazards: ((_d = definition.hazards) != null ? _d : []).map(
+      hazards: ((_e = definition.hazards) != null ? _e : []).map(
         ([x, y, type, options = {}]) => new Hazard(x, y, type, options)
       )
     };

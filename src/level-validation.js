@@ -5,18 +5,25 @@ const PLATFORM_TYPES = new Set([
 const MISSION_TYPES = new Set(["time", "flies", "combo", "score"]);
 const FLY_TYPES = new Set([undefined, "normal", "gold", "time"]);
 const HAZARD_TYPES = new Set(["brush", "water"]);
+const validOptions = (options = {}, positive = [], nonnegative = []) =>
+  positive.every((key) => options[key] === undefined || (Number.isFinite(options[key]) && options[key] > 0)) &&
+  nonnegative.every((key) => options[key] === undefined || (Number.isFinite(options[key]) && options[key] >= 0));
 
-const assertPointInLevel = (level, point, label) => {
+const assertPointInLevel = (level, point, label, minY = 0) => {
   const [x, y] = point;
   const height = level.height ?? 800;
-  if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > level.width || y < 0 || y > height) {
+  if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > level.width || y < minY || y > height) {
     throw new Error(`${label} liegt außerhalb des Levels: ${level.id}`);
   }
 };
 
 export const validateLevelDefinitions = (levels) => {
+  if (!Array.isArray(levels) || !levels.length) throw new Error("Die Kampagne benötigt mindestens ein Level.");
   const ids = new Set();
   levels.forEach((level) => {
+    if (!level || typeof level !== "object" || Array.isArray(level)) {
+      throw new Error("Ungültige Leveldefinition.");
+    }
     if (typeof level.id !== "string" || !level.id.trim() || ids.has(level.id)) {
       throw new Error(`Ungültige oder doppelte Level-ID: ${level.id}`);
     }
@@ -31,7 +38,8 @@ export const validateLevelDefinitions = (levels) => {
     if (!Number.isInteger(level.difficulty) || level.difficulty < 1 || level.difficulty > 5) {
       throw new Error(`Ungültiger Schwierigkeitsgrad: ${level.id}`);
     }
-    if (!level.theme?.background || !level.theme?.atlas) {
+    if (![level.theme?.background, level.theme?.atlas].every((asset) =>
+      typeof asset === "string" && asset.trim())) {
       throw new Error(`Unvollständiges Levelthema: ${level.id}`);
     }
     if (!Array.isArray(level.missions) || level.missions.length !== 3) {
@@ -44,6 +52,18 @@ export const validateLevelDefinitions = (levels) => {
     )) {
       throw new Error(`Ungültige Missionen: ${level.id}`);
     }
+    const groups = {
+      platforms: level.platforms,
+      flies: level.flies,
+      checkpoints: level.checkpoints,
+      blockades: level.blockades ?? [],
+      hazards: level.hazards ?? [],
+    };
+    for (const [group, entries] of Object.entries(groups)) {
+      if (!Array.isArray(entries) || entries.some((entry) => !Array.isArray(entry) || entry.length < 2)) {
+        throw new Error(`Ungültige Objektliste (${group}): ${level.id}`);
+      }
+    }
     if (level.platforms.some((platform) => !PLATFORM_TYPES.has(platform[2]))) {
       throw new Error(`Unbekannter Plattformtyp: ${level.id}`);
     }
@@ -53,11 +73,35 @@ export const validateLevelDefinitions = (levels) => {
     if ((level.hazards ?? []).some((hazard) => !HAZARD_TYPES.has(hazard[2]))) {
       throw new Error(`Unbekannter Gefahrentyp: ${level.id}`);
     }
-    assertPointInLevel(level, [level.spawn.x, level.spawn.y], "Spawnpunkt");
+    assertPointInLevel(level, [level.spawn?.x, level.spawn?.y], "Spawnpunkt");
     level.platforms.forEach((point) => assertPointInLevel(level, point, "Plattform"));
+    // Walls can start above the visible area and extend into the level.
+    (level.blockades ?? []).forEach((point) => assertPointInLevel(level, point, "Hindernis", -199));
     level.flies.forEach((point) => assertPointInLevel(level, point, "Fliege"));
     level.checkpoints.forEach((point) => assertPointInLevel(level, point, "Checkpoint"));
     (level.hazards ?? []).forEach((point) => assertPointInLevel(level, point, "Gefahr"));
+    for (const [label, entries] of [["Plattform", level.platforms], ["Gefahr", level.hazards ?? []]]) {
+      if (entries.some(([, , , options]) => options !== undefined &&
+        (!options || typeof options !== "object" || Array.isArray(options)))) {
+        throw new Error(`Ungültige Optionen für ${label}: ${level.id}`);
+      }
+    }
+    if (level.platforms.some(([, , type, options]) => (type === "moving-x" || type === "moving-y") &&
+      !validOptions(options, ["range", "speed"], ["phase"]))) {
+      throw new Error(`Ungültige Bewegungsparameter: ${level.id}`);
+    }
+    if (level.platforms.some(([, , type, options]) => (type === "timed") && !validOptions(options, ["activeDuration", "inactiveDuration"], ["phase"]))) {
+      throw new Error(`Ungültiger Plattform-Zeitzyklus: ${level.id}`);
+    }
+    if (level.platforms.some(([, , type, options]) => (type === "fragile") && !validOptions(options, ["respawnDuration"], ["breakDelay"]))) {
+      throw new Error(`Ungültige Bruchplattform-Zeiten: ${level.id}`);
+    }
+    if (level.platforms.some(([, , type, options]) => (type === "conveyor-left" || type === "conveyor-right") && !validOptions(options, ["surfaceSpeed"], []))) {
+      throw new Error(`Ungültige Förderband-Geschwindigkeit: ${level.id}`);
+    }
+    if ((level.hazards ?? []).some(([, , type, options]) => !validOptions(options, ["width", "height", ...(type === "water" ? ["activeDuration", "inactiveDuration"] : [])], ["phase"]))) {
+      throw new Error(`Ungültige Gefahrenparameter: ${level.id}`);
+    }
     if (!level.checkpoints.length) throw new Error(`Level benötigt einen Ziel-Checkpoint: ${level.id}`);
     const checkpointOrders = level.checkpoints.map((checkpoint) => checkpoint[2]);
     if (checkpointOrders.some((order, index) => order !== index + 1)) {

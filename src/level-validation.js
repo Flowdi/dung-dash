@@ -9,10 +9,10 @@ const validOptions = (options = {}, positive = [], nonnegative = []) =>
   positive.every((key) => options[key] === undefined || (Number.isFinite(options[key]) && options[key] > 0)) &&
   nonnegative.every((key) => options[key] === undefined || (Number.isFinite(options[key]) && options[key] >= 0));
 
-const assertPointInLevel = (level, point, label) => {
+const assertPointInLevel = (level, point, label, minY = 0) => {
   const [x, y] = point;
   const height = level.height ?? 800;
-  if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > level.width || y < 0 || y > height) {
+  if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > level.width || y < minY || y > height) {
     throw new Error(`${label} liegt außerhalb des Levels: ${level.id}`);
   }
 };
@@ -75,7 +75,8 @@ export const validateLevelDefinitions = (levels) => {
     }
     assertPointInLevel(level, [level.spawn?.x, level.spawn?.y], "Spawnpunkt");
     level.platforms.forEach((point) => assertPointInLevel(level, point, "Plattform"));
-    (level.blockades ?? []).forEach((point) => assertPointInLevel(level, point, "Hindernis"));
+    // Walls can start above the visible area and extend into the level.
+    (level.blockades ?? []).forEach((point) => assertPointInLevel(level, point, "Hindernis", -199));
     level.flies.forEach((point) => assertPointInLevel(level, point, "Fliege"));
     level.checkpoints.forEach((point) => assertPointInLevel(level, point, "Checkpoint"));
     (level.hazards ?? []).forEach((point) => assertPointInLevel(level, point, "Gefahr"));

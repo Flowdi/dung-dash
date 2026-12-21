@@ -464,11 +464,11 @@
   var FLY_TYPES = /* @__PURE__ */ new Set([void 0, "normal", "gold", "time"]);
   var HAZARD_TYPES = /* @__PURE__ */ new Set(["brush", "water"]);
   var validOptions = (options = {}, positive = [], nonnegative = []) => positive.every((key) => options[key] === void 0 || Number.isFinite(options[key]) && options[key] > 0) && nonnegative.every((key) => options[key] === void 0 || Number.isFinite(options[key]) && options[key] >= 0);
-  var assertPointInLevel = (level, point, label) => {
+  var assertPointInLevel = (level, point, label, minY = 0) => {
     var _a;
     const [x, y] = point;
     const height = (_a = level.height) != null ? _a : 800;
-    if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > level.width || y < 0 || y > height) {
+    if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > level.width || y < minY || y > height) {
       throw new Error(`${label} liegt au\xDFerhalb des Levels: ${level.id}`);
     }
   };
@@ -529,7 +529,7 @@
       }
       assertPointInLevel(level, [(_g = level.spawn) == null ? void 0 : _g.x, (_h = level.spawn) == null ? void 0 : _h.y], "Spawnpunkt");
       level.platforms.forEach((point) => assertPointInLevel(level, point, "Plattform"));
-      ((_i = level.blockades) != null ? _i : []).forEach((point) => assertPointInLevel(level, point, "Hindernis"));
+      ((_i = level.blockades) != null ? _i : []).forEach((point) => assertPointInLevel(level, point, "Hindernis", -199));
       level.flies.forEach((point) => assertPointInLevel(level, point, "Fliege"));
       level.checkpoints.forEach((point) => assertPointInLevel(level, point, "Checkpoint"));
       ((_j = level.hazards) != null ? _j : []).forEach((point) => assertPointInLevel(level, point, "Gefahr"));

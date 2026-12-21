@@ -49,6 +49,18 @@ export const validateLevelDefinitions = (levels) => {
     )) {
       throw new Error(`Ungültige Missionen: ${level.id}`);
     }
+    const groups = {
+      platforms: level.platforms,
+      flies: level.flies,
+      checkpoints: level.checkpoints,
+      blockades: level.blockades ?? [],
+      hazards: level.hazards ?? [],
+    };
+    for (const [group, entries] of Object.entries(groups)) {
+      if (!Array.isArray(entries) || entries.some((entry) => !Array.isArray(entry) || entry.length < 2)) {
+        throw new Error(`Ungültige Objektliste (${group}): ${level.id}`);
+      }
+    }
     if (level.platforms.some((platform) => !PLATFORM_TYPES.has(platform[2]))) {
       throw new Error(`Unbekannter Plattformtyp: ${level.id}`);
     }

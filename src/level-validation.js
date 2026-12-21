@@ -35,7 +35,8 @@ export const validateLevelDefinitions = (levels) => {
     if (!Number.isInteger(level.difficulty) || level.difficulty < 1 || level.difficulty > 5) {
       throw new Error(`Ungültiger Schwierigkeitsgrad: ${level.id}`);
     }
-    if (!level.theme?.background || !level.theme?.atlas) {
+    if (![level.theme?.background, level.theme?.atlas].every((asset) =>
+      typeof asset === "string" && asset.trim())) {
       throw new Error(`Unvollständiges Levelthema: ${level.id}`);
     }
     if (!Array.isArray(level.missions) || level.missions.length !== 3) {

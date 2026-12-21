@@ -493,7 +493,7 @@
       if (!Number.isInteger(level.difficulty) || level.difficulty < 1 || level.difficulty > 5) {
         throw new Error(`Ung\xFCltiger Schwierigkeitsgrad: ${level.id}`);
       }
-      if (!((_b = level.theme) == null ? void 0 : _b.background) || !((_c = level.theme) == null ? void 0 : _c.atlas)) {
+      if (![(_b = level.theme) == null ? void 0 : _b.background, (_c = level.theme) == null ? void 0 : _c.atlas].every((asset) => typeof asset === "string" && asset.trim())) {
         throw new Error(`Unvollst\xE4ndiges Levelthema: ${level.id}`);
       }
       if (!Array.isArray(level.missions) || level.missions.length !== 3) {

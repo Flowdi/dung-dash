@@ -1450,6 +1450,10 @@ test("Validate blockade coordinates", () => {
   assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], blockades: [[-1, 200]] }]), /Hindernis liegt außerhalb/);
 });
 
+test("Require usable theme asset names", () => {
+  assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], theme: { background: " ", atlas: "atlas" } }]), /Unvollständiges Levelthema/);
+});
+
 test("invalid level data fails fast with a useful error", () => {
   const invalid = [{
     id: "broken", width: 800, difficulty: 1, spawn: { x: 0, y: 0 }, theme: { background: "bg", atlas: "atlas" },

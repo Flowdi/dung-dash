@@ -476,7 +476,7 @@
     if (!Array.isArray(levels) || !levels.length) throw new Error("Die Kampagne ben\xF6tigt mindestens ein Level.");
     const ids = /* @__PURE__ */ new Set();
     levels.forEach((level) => {
-      var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k;
+      var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l;
       if (!level || typeof level !== "object" || Array.isArray(level)) {
         throw new Error("Ung\xFCltige Leveldefinition.");
       }
@@ -549,6 +549,9 @@
       }
       if (level.platforms.some(([, , type, options]) => (type === "conveyor-left" || type === "conveyor-right") && !validOptions(options, ["surfaceSpeed"], []))) {
         throw new Error(`Ung\xFCltige F\xF6rderband-Geschwindigkeit: ${level.id}`);
+      }
+      if (((_l = level.hazards) != null ? _l : []).some(([, , type, options]) => !validOptions(options, ["width", "height", ...type === "water" ? ["activeDuration", "inactiveDuration"] : []], ["phase"]))) {
+        throw new Error(`Ung\xFCltige Gefahrenparameter: ${level.id}`);
       }
       if (!level.checkpoints.length) throw new Error(`Level ben\xF6tigt einen Ziel-Checkpoint: ${level.id}`);
       const checkpointOrders = level.checkpoints.map((checkpoint) => checkpoint[2]);

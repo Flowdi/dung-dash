@@ -1478,6 +1478,10 @@ test("Validate conveyor speed and direction settings", () => {
   assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], platforms: [[10, 10, "conveyor-right", { surfaceSpeed: -10 }]] }]), /Ungültige Förderband-Geschwindigkeit/);
 });
 
+test("Validate hazard dimensions and water timing", () => {
+  assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], hazards: [[10, 10, "water", { width: Infinity }]] }]), /Ungültige Gefahrenparameter/);
+});
+
 test("invalid level data fails fast with a useful error", () => {
   const invalid = [{
     id: "broken", width: 800, difficulty: 1, spawn: { x: 0, y: 0 }, theme: { background: "bg", atlas: "atlas" },

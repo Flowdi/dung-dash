@@ -1466,6 +1466,10 @@ test("Validate moving platform range and speed", () => {
   assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], platforms: [[10, 10, "moving-x", { speed: 0 }]] }]), /Bewegungsparameter/);
 });
 
+test("Validate timed platform cycles", () => {
+  assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], platforms: [[10, 10, "timed", { activeDuration: 0 }]] }]), /Ungültiger Plattform-Zeitzyklus/);
+});
+
 test("invalid level data fails fast with a useful error", () => {
   const invalid = [{
     id: "broken", width: 800, difficulty: 1, spawn: { x: 0, y: 0 }, theme: { background: "bg", atlas: "atlas" },

@@ -541,6 +541,9 @@
       if (level.platforms.some(([, , type, options]) => (type === "moving-x" || type === "moving-y") && !validOptions(options, ["range", "speed"], ["phase"]))) {
         throw new Error(`Ung\xFCltige Bewegungsparameter: ${level.id}`);
       }
+      if (level.platforms.some(([, , type, options]) => type === "timed" && !validOptions(options, ["activeDuration", "inactiveDuration"], ["phase"]))) {
+        throw new Error(`Ung\xFCltiger Plattform-Zeitzyklus: ${level.id}`);
+      }
       if (!level.checkpoints.length) throw new Error(`Level ben\xF6tigt einen Ziel-Checkpoint: ${level.id}`);
       const checkpointOrders = level.checkpoints.map((checkpoint) => checkpoint[2]);
       if (checkpointOrders.some((order, index) => order !== index + 1)) {

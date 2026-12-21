@@ -89,6 +89,9 @@ export const validateLevelDefinitions = (levels) => {
       !validOptions(options, ["range", "speed"], ["phase"]))) {
       throw new Error(`Ungültige Bewegungsparameter: ${level.id}`);
     }
+    if (level.platforms.some(([, , type, options]) => (type === "timed") && !validOptions(options, ["activeDuration", "inactiveDuration"], ["phase"]))) {
+      throw new Error(`Ungültiger Plattform-Zeitzyklus: ${level.id}`);
+    }
     if (!level.checkpoints.length) throw new Error(`Level benötigt einen Ziel-Checkpoint: ${level.id}`);
     const checkpointOrders = level.checkpoints.map((checkpoint) => checkpoint[2]);
     if (checkpointOrders.some((order, index) => order !== index + 1)) {

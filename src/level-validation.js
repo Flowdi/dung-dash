@@ -76,6 +76,12 @@ export const validateLevelDefinitions = (levels) => {
     level.flies.forEach((point) => assertPointInLevel(level, point, "Fliege"));
     level.checkpoints.forEach((point) => assertPointInLevel(level, point, "Checkpoint"));
     (level.hazards ?? []).forEach((point) => assertPointInLevel(level, point, "Gefahr"));
+    for (const [label, entries] of [["Plattform", level.platforms], ["Gefahr", level.hazards ?? []]]) {
+      if (entries.some(([, , , options]) => options !== undefined &&
+        (!options || typeof options !== "object" || Array.isArray(options)))) {
+        throw new Error(`Ungültige Optionen für ${label}: ${level.id}`);
+      }
+    }
     if (!level.checkpoints.length) throw new Error(`Level benötigt einen Ziel-Checkpoint: ${level.id}`);
     const checkpointOrders = level.checkpoints.map((checkpoint) => checkpoint[2]);
     if (checkpointOrders.some((order, index) => order !== index + 1)) {

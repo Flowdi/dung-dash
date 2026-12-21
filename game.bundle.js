@@ -475,7 +475,7 @@
     if (!Array.isArray(levels) || !levels.length) throw new Error("Die Kampagne ben\xF6tigt mindestens ein Level.");
     const ids = /* @__PURE__ */ new Set();
     levels.forEach((level) => {
-      var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
+      var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k;
       if (!level || typeof level !== "object" || Array.isArray(level)) {
         throw new Error("Ung\xFCltige Leveldefinition.");
       }
@@ -532,6 +532,11 @@
       level.flies.forEach((point) => assertPointInLevel(level, point, "Fliege"));
       level.checkpoints.forEach((point) => assertPointInLevel(level, point, "Checkpoint"));
       ((_j = level.hazards) != null ? _j : []).forEach((point) => assertPointInLevel(level, point, "Gefahr"));
+      for (const [label, entries] of [["Plattform", level.platforms], ["Gefahr", (_k = level.hazards) != null ? _k : []]]) {
+        if (entries.some(([, , , options]) => options !== void 0 && (!options || typeof options !== "object" || Array.isArray(options)))) {
+          throw new Error(`Ung\xFCltige Optionen f\xFCr ${label}: ${level.id}`);
+        }
+      }
       if (!level.checkpoints.length) throw new Error(`Level ben\xF6tigt einen Ziel-Checkpoint: ${level.id}`);
       const checkpointOrders = level.checkpoints.map((checkpoint) => checkpoint[2]);
       if (checkpointOrders.some((order, index) => order !== index + 1)) {

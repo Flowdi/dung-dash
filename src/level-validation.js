@@ -95,6 +95,9 @@ export const validateLevelDefinitions = (levels) => {
     if (level.platforms.some(([, , type, options]) => (type === "fragile") && !validOptions(options, ["respawnDuration"], ["breakDelay"]))) {
       throw new Error(`Ungültige Bruchplattform-Zeiten: ${level.id}`);
     }
+    if (level.platforms.some(([, , type, options]) => (type === "conveyor-left" || type === "conveyor-right") && !validOptions(options, ["surfaceSpeed"], []))) {
+      throw new Error(`Ungültige Förderband-Geschwindigkeit: ${level.id}`);
+    }
     if (!level.checkpoints.length) throw new Error(`Level benötigt einen Ziel-Checkpoint: ${level.id}`);
     const checkpointOrders = level.checkpoints.map((checkpoint) => checkpoint[2]);
     if (checkpointOrders.some((order, index) => order !== index + 1)) {

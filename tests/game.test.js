@@ -1474,6 +1474,10 @@ test("Validate fragile platform recovery times", () => {
   assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], platforms: [[10, 10, "fragile", { respawnDuration: -1 }]] }]), /Ungültige Bruchplattform-Zeiten/);
 });
 
+test("Validate conveyor speed and direction settings", () => {
+  assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], platforms: [[10, 10, "conveyor-right", { surfaceSpeed: -10 }]] }]), /Ungültige Förderband-Geschwindigkeit/);
+});
+
 test("invalid level data fails fast with a useful error", () => {
   const invalid = [{
     id: "broken", width: 800, difficulty: 1, spawn: { x: 0, y: 0 }, theme: { background: "bg", atlas: "atlas" },

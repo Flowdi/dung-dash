@@ -463,6 +463,7 @@
   var MISSION_TYPES = /* @__PURE__ */ new Set(["time", "flies", "combo", "score"]);
   var FLY_TYPES = /* @__PURE__ */ new Set([void 0, "normal", "gold", "time"]);
   var HAZARD_TYPES = /* @__PURE__ */ new Set(["brush", "water"]);
+  var validOptions = (options = {}, positive = [], nonnegative = []) => positive.every((key) => options[key] === void 0 || Number.isFinite(options[key]) && options[key] > 0) && nonnegative.every((key) => options[key] === void 0 || Number.isFinite(options[key]) && options[key] >= 0);
   var assertPointInLevel = (level, point, label) => {
     var _a;
     const [x, y] = point;
@@ -536,6 +537,9 @@
         if (entries.some(([, , , options]) => options !== void 0 && (!options || typeof options !== "object" || Array.isArray(options)))) {
           throw new Error(`Ung\xFCltige Optionen f\xFCr ${label}: ${level.id}`);
         }
+      }
+      if (level.platforms.some(([, , type, options]) => (type === "moving-x" || type === "moving-y") && !validOptions(options, ["range", "speed"], ["phase"]))) {
+        throw new Error(`Ung\xFCltige Bewegungsparameter: ${level.id}`);
       }
       if (!level.checkpoints.length) throw new Error(`Level ben\xF6tigt einen Ziel-Checkpoint: ${level.id}`);
       const checkpointOrders = level.checkpoints.map((checkpoint) => checkpoint[2]);

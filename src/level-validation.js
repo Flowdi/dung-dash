@@ -5,6 +5,9 @@ const PLATFORM_TYPES = new Set([
 const MISSION_TYPES = new Set(["time", "flies", "combo", "score"]);
 const FLY_TYPES = new Set([undefined, "normal", "gold", "time"]);
 const HAZARD_TYPES = new Set(["brush", "water"]);
+const validOptions = (options = {}, positive = [], nonnegative = []) =>
+  positive.every((key) => options[key] === undefined || (Number.isFinite(options[key]) && options[key] > 0)) &&
+  nonnegative.every((key) => options[key] === undefined || (Number.isFinite(options[key]) && options[key] >= 0));
 
 const assertPointInLevel = (level, point, label) => {
   const [x, y] = point;
@@ -81,6 +84,10 @@ export const validateLevelDefinitions = (levels) => {
         (!options || typeof options !== "object" || Array.isArray(options)))) {
         throw new Error(`Ungültige Optionen für ${label}: ${level.id}`);
       }
+    }
+    if (level.platforms.some(([, , type, options]) => (type === "moving-x" || type === "moving-y") &&
+      !validOptions(options, ["range", "speed"], ["phase"]))) {
+      throw new Error(`Ungültige Bewegungsparameter: ${level.id}`);
     }
     if (!level.checkpoints.length) throw new Error(`Level benötigt einen Ziel-Checkpoint: ${level.id}`);
     const checkpointOrders = level.checkpoints.map((checkpoint) => checkpoint[2]);

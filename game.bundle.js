@@ -475,7 +475,7 @@
     if (!Array.isArray(levels) || !levels.length) throw new Error("Die Kampagne ben\xF6tigt mindestens ein Level.");
     const ids = /* @__PURE__ */ new Set();
     levels.forEach((level) => {
-      var _a, _b, _c, _d, _e;
+      var _a, _b, _c, _d, _e, _f, _g;
       if (!level || typeof level !== "object" || Array.isArray(level)) {
         throw new Error("Ung\xFCltige Leveldefinition.");
       }
@@ -514,11 +514,11 @@
       if (((_d = level.hazards) != null ? _d : []).some((hazard) => !HAZARD_TYPES.has(hazard[2]))) {
         throw new Error(`Unbekannter Gefahrentyp: ${level.id}`);
       }
-      assertPointInLevel(level, [level.spawn.x, level.spawn.y], "Spawnpunkt");
+      assertPointInLevel(level, [(_e = level.spawn) == null ? void 0 : _e.x, (_f = level.spawn) == null ? void 0 : _f.y], "Spawnpunkt");
       level.platforms.forEach((point) => assertPointInLevel(level, point, "Plattform"));
       level.flies.forEach((point) => assertPointInLevel(level, point, "Fliege"));
       level.checkpoints.forEach((point) => assertPointInLevel(level, point, "Checkpoint"));
-      ((_e = level.hazards) != null ? _e : []).forEach((point) => assertPointInLevel(level, point, "Gefahr"));
+      ((_g = level.hazards) != null ? _g : []).forEach((point) => assertPointInLevel(level, point, "Gefahr"));
       if (!level.checkpoints.length) throw new Error(`Level ben\xF6tigt einen Ziel-Checkpoint: ${level.id}`);
       const checkpointOrders = level.checkpoints.map((checkpoint) => checkpoint[2]);
       if (checkpointOrders.some((order, index) => order !== index + 1)) {

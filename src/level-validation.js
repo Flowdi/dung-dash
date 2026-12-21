@@ -57,7 +57,7 @@ export const validateLevelDefinitions = (levels) => {
     if ((level.hazards ?? []).some((hazard) => !HAZARD_TYPES.has(hazard[2]))) {
       throw new Error(`Unbekannter Gefahrentyp: ${level.id}`);
     }
-    assertPointInLevel(level, [level.spawn.x, level.spawn.y], "Spawnpunkt");
+    assertPointInLevel(level, [level.spawn?.x, level.spawn?.y], "Spawnpunkt");
     level.platforms.forEach((point) => assertPointInLevel(level, point, "Plattform"));
     level.flies.forEach((point) => assertPointInLevel(level, point, "Fliege"));
     level.checkpoints.forEach((point) => assertPointInLevel(level, point, "Checkpoint"));

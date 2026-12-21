@@ -18,6 +18,9 @@ export const validateLevelDefinitions = (levels) => {
   if (!Array.isArray(levels) || !levels.length) throw new Error("Die Kampagne benötigt mindestens ein Level.");
   const ids = new Set();
   levels.forEach((level) => {
+    if (!level || typeof level !== "object" || Array.isArray(level)) {
+      throw new Error("Ungültige Leveldefinition.");
+    }
     if (typeof level.id !== "string" || !level.id.trim() || ids.has(level.id)) {
       throw new Error(`Ungültige oder doppelte Level-ID: ${level.id}`);
     }

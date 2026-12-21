@@ -476,6 +476,9 @@
     const ids = /* @__PURE__ */ new Set();
     levels.forEach((level) => {
       var _a, _b, _c, _d, _e;
+      if (!level || typeof level !== "object" || Array.isArray(level)) {
+        throw new Error("Ung\xFCltige Leveldefinition.");
+      }
       if (typeof level.id !== "string" || !level.id.trim() || ids.has(level.id)) {
         throw new Error(`Ung\xFCltige oder doppelte Level-ID: ${level.id}`);
       }

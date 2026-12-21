@@ -1438,6 +1438,10 @@ test("Require a nonempty campaign", () => {
   assert.throws(() => validateLevelDefinitions([]), /mindestens ein Level/);
 });
 
+test("Report missing level objects explicitly", () => {
+  assert.throws(() => validateLevelDefinitions([null]), /Ungültige Leveldefinition/);
+});
+
 test("invalid level data fails fast with a useful error", () => {
   const invalid = [{
     id: "broken", width: 800, difficulty: 1, spawn: { x: 0, y: 0 }, theme: { background: "bg", atlas: "atlas" },

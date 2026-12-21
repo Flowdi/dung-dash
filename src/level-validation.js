@@ -15,6 +15,7 @@ const assertPointInLevel = (level, point, label) => {
 };
 
 export const validateLevelDefinitions = (levels) => {
+  if (!Array.isArray(levels) || !levels.length) throw new Error("Die Kampagne benötigt mindestens ein Level.");
   const ids = new Set();
   levels.forEach((level) => {
     if (typeof level.id !== "string" || !level.id.trim() || ids.has(level.id)) {

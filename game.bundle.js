@@ -472,6 +472,7 @@
     }
   };
   var validateLevelDefinitions = (levels) => {
+    if (!Array.isArray(levels) || !levels.length) throw new Error("Die Kampagne ben\xF6tigt mindestens ein Level.");
     const ids = /* @__PURE__ */ new Set();
     levels.forEach((level) => {
       var _a, _b, _c, _d, _e;

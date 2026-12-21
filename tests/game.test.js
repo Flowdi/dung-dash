@@ -1434,6 +1434,10 @@ test("level direction accepts only supported modes", () => {
   assert.doesNotThrow(() => validateLevelDefinitions([{ ...LEVELS[0], mode: "horizontal" }]));
 });
 
+test("Require a nonempty campaign", () => {
+  assert.throws(() => validateLevelDefinitions([]), /mindestens ein Level/);
+});
+
 test("invalid level data fails fast with a useful error", () => {
   const invalid = [{
     id: "broken", width: 800, difficulty: 1, spawn: { x: 0, y: 0 }, theme: { background: "bg", atlas: "atlas" },

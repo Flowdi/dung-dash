@@ -59,6 +59,7 @@ export const validateLevelDefinitions = (levels) => {
     }
     assertPointInLevel(level, [level.spawn?.x, level.spawn?.y], "Spawnpunkt");
     level.platforms.forEach((point) => assertPointInLevel(level, point, "Plattform"));
+    (level.blockades ?? []).forEach((point) => assertPointInLevel(level, point, "Hindernis"));
     level.flies.forEach((point) => assertPointInLevel(level, point, "Fliege"));
     level.checkpoints.forEach((point) => assertPointInLevel(level, point, "Checkpoint"));
     (level.hazards ?? []).forEach((point) => assertPointInLevel(level, point, "Gefahr"));

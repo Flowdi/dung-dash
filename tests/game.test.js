@@ -1446,6 +1446,10 @@ test("Identify missing spawn coordinates", () => {
   assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], spawn: null }]), /Spawnpunkt.*bathroom-run/);
 });
 
+test("Validate blockade coordinates", () => {
+  assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], blockades: [[-1, 200]] }]), /Hindernis liegt außerhalb/);
+});
+
 test("invalid level data fails fast with a useful error", () => {
   const invalid = [{
     id: "broken", width: 800, difficulty: 1, spawn: { x: 0, y: 0 }, theme: { background: "bg", atlas: "atlas" },

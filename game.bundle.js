@@ -475,7 +475,7 @@
     if (!Array.isArray(levels) || !levels.length) throw new Error("Die Kampagne ben\xF6tigt mindestens ein Level.");
     const ids = /* @__PURE__ */ new Set();
     levels.forEach((level) => {
-      var _a, _b, _c, _d, _e, _f, _g;
+      var _a, _b, _c, _d, _e, _f, _g, _h;
       if (!level || typeof level !== "object" || Array.isArray(level)) {
         throw new Error("Ung\xFCltige Leveldefinition.");
       }
@@ -516,9 +516,10 @@
       }
       assertPointInLevel(level, [(_e = level.spawn) == null ? void 0 : _e.x, (_f = level.spawn) == null ? void 0 : _f.y], "Spawnpunkt");
       level.platforms.forEach((point) => assertPointInLevel(level, point, "Plattform"));
+      ((_g = level.blockades) != null ? _g : []).forEach((point) => assertPointInLevel(level, point, "Hindernis"));
       level.flies.forEach((point) => assertPointInLevel(level, point, "Fliege"));
       level.checkpoints.forEach((point) => assertPointInLevel(level, point, "Checkpoint"));
-      ((_g = level.hazards) != null ? _g : []).forEach((point) => assertPointInLevel(level, point, "Gefahr"));
+      ((_h = level.hazards) != null ? _h : []).forEach((point) => assertPointInLevel(level, point, "Gefahr"));
       if (!level.checkpoints.length) throw new Error(`Level ben\xF6tigt einen Ziel-Checkpoint: ${level.id}`);
       const checkpointOrders = level.checkpoints.map((checkpoint) => checkpoint[2]);
       if (checkpointOrders.some((order, index) => order !== index + 1)) {
@@ -966,7 +967,7 @@
 
   // src/level.js
   var createLevel = (levelId) => {
-    var _a, _b, _c, _d;
+    var _a, _b, _c, _d, _e;
     const definition = getLevelDefinition(levelId);
     return {
       id: definition.id,
@@ -984,10 +985,10 @@
       platforms: definition.platforms.map(
         ([x, y, type = "normal", options = {}]) => new Platform(x, y, type, options)
       ),
-      blockades: definition.blockades.map(([x, y]) => new Blockade(x, y)),
+      blockades: ((_d = definition.blockades) != null ? _d : []).map(([x, y]) => new Blockade(x, y)),
       flies: definition.flies.map(([x, y, type = "normal"]) => new Fly(x, y, type)),
       checkpoints: definition.checkpoints.map(([x, y, order]) => new CheckPoint(x, y, order)),
-      hazards: ((_d = definition.hazards) != null ? _d : []).map(
+      hazards: ((_e = definition.hazards) != null ? _e : []).map(
         ([x, y, type, options = {}]) => new Hazard(x, y, type, options)
       )
     };

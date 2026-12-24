@@ -1,3 +1,5 @@
+import { BLOCKADE_HEIGHT, BLOCKADE_WIDTH, WORLD_HEIGHT } from "./config.js";
+
 const PLATFORM_TYPES = new Set([
   undefined, "normal", "bounce", "fragile", "moving-x", "moving-y",
   "timed", "conveyor-left", "conveyor-right", "one-way",
@@ -9,10 +11,10 @@ const validOptions = (options = {}, positive = [], nonnegative = []) =>
   positive.every((key) => options[key] === undefined || (Number.isFinite(options[key]) && options[key] > 0)) &&
   nonnegative.every((key) => options[key] === undefined || (Number.isFinite(options[key]) && options[key] >= 0));
 
-const assertPointInLevel = (level, point, label, minY = 0) => {
+const assertPointInLevel = (level, point, label) => {
   const [x, y] = point;
   const height = level.height ?? 800;
-  if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > level.width || y < minY || y > height) {
+  if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > level.width || y < 0 || y > height) {
     throw new Error(`${label} liegt außerhalb des Levels: ${level.id}`);
   }
 };
@@ -75,8 +77,12 @@ export const validateLevelDefinitions = (levels) => {
     }
     assertPointInLevel(level, [level.spawn?.x, level.spawn?.y], "Spawnpunkt");
     level.platforms.forEach((point) => assertPointInLevel(level, point, "Plattform"));
-    // Walls can start above the visible area and extend into the level.
-    (level.blockades ?? []).forEach((point) => assertPointInLevel(level, point, "Hindernis", -199));
+    for (const [x, y] of level.blockades ?? []) {
+      if (!Number.isFinite(x) || !Number.isFinite(y) || x <= -BLOCKADE_WIDTH || x >= level.width ||
+          y <= -BLOCKADE_HEIGHT || y >= (level.height ?? WORLD_HEIGHT)) {
+        throw new Error(`Hindernis liegt außerhalb des Levels: ${level.id}`);
+      }
+    }
     level.flies.forEach((point) => assertPointInLevel(level, point, "Fliege"));
     level.checkpoints.forEach((point) => assertPointInLevel(level, point, "Checkpoint"));
     (level.hazards ?? []).forEach((point) => assertPointInLevel(level, point, "Gefahr"));

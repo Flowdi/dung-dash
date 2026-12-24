@@ -1448,7 +1448,9 @@ test("Identify missing spawn coordinates", () => {
 
 test("Validate blockade coordinates", () => {
   assert.doesNotThrow(() => validateLevelDefinitions([{ ...LEVELS[0], blockades: [[10, -10]] }]));
-  assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], blockades: [[-1, 200]] }]), /Hindernis liegt außerhalb/);
+  assert.doesNotThrow(() => validateLevelDefinitions([{ ...LEVELS[0], blockades: [[-1, 200], [10, -199.5]] }]));
+  assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], blockades: [[-40, 200]] }]), /Hindernis liegt außerhalb/);
+  assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], blockades: [[LEVELS[0].width, 200]] }]), /Hindernis liegt außerhalb/);
 });
 
 test("Require usable theme asset names", () => {

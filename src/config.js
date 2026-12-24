@@ -1,6 +1,8 @@
 export const WORLD_HEIGHT = 800;
 export const LEVEL_WIDTH = 5000;
 export const GROUND_HEIGHT = 40;
+export const BLOCKADE_WIDTH = 40;
+export const BLOCKADE_HEIGHT = 200;
 export const GROUND_Y = WORLD_HEIGHT - GROUND_HEIGHT;
 export const GRAVITY = 2200;
 export const MOVE_SPEED = 300;

@@ -1,4 +1,6 @@
 import {
+  BLOCKADE_HEIGHT,
+  BLOCKADE_WIDTH,
   COYOTE_TIME,
   GRAVITY,
   GROUND_Y,
@@ -217,8 +219,8 @@ export class Platform {
 export class Blockade {
   constructor(x, y) {
     this.position = { x, y };
-    this.width = 40;
-    this.height = 200;
+    this.width = BLOCKADE_WIDTH;
+    this.height = BLOCKADE_HEIGHT;
   }
 
   draw(ctx, cameraX, sprites, theme) {

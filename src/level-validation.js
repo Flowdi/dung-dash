@@ -1,4 +1,4 @@
-import { BLOCKADE_HEIGHT, BLOCKADE_WIDTH, WORLD_HEIGHT } from "./config.js";
+import { BLOCKADE_HEIGHT, BLOCKADE_WIDTH, GROUND_HEIGHT, WORLD_HEIGHT } from "./config.js";
 
 const PLATFORM_TYPES = new Set([
   undefined, "normal", "bounce", "fragile", "moving-x", "moving-y",
@@ -36,6 +36,9 @@ export const validateLevelDefinitions = (levels) => {
     const height = level.height ?? WORLD_HEIGHT;
     if (!Number.isFinite(level.width) || level.width <= 0 || !Number.isFinite(height) || height <= 0) {
       throw new Error(`Ungültige Levelgröße: ${level.id}`);
+    }
+    if (height <= GROUND_HEIGHT) {
+      throw new Error(`Kein Spielraum oberhalb des Bodens: ${level.id}`);
     }
     if (!Number.isInteger(level.difficulty) || level.difficulty < 1 || level.difficulty > 5) {
       throw new Error(`Ungültiger Schwierigkeitsgrad: ${level.id}`);

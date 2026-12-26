@@ -1400,6 +1400,10 @@ test("the campaign ends with two substantial expert levels", () => {
   assert.equal(finalPlatforms.every((platform) => platform[2] === undefined), true);
 });
 
+test("level height must leave room above the ground", () => {
+  assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], height: 40 }]), /Kein Spielraum/);
+});
+
 test("level dimensions must be finite numbers", () => {
   for (const width of [Infinity, "800", 0]) {
     assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], width }]), /Ungültige Levelgröße/);

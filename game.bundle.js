@@ -493,6 +493,9 @@
       if (!Number.isFinite(level.width) || level.width <= 0 || !Number.isFinite(height) || height <= 0) {
         throw new Error(`Ung\xFCltige Levelgr\xF6\xDFe: ${level.id}`);
       }
+      if (height <= GROUND_HEIGHT) {
+        throw new Error(`Kein Spielraum oberhalb des Bodens: ${level.id}`);
+      }
       if (!Number.isInteger(level.difficulty) || level.difficulty < 1 || level.difficulty > 5) {
         throw new Error(`Ung\xFCltiger Schwierigkeitsgrad: ${level.id}`);
       }

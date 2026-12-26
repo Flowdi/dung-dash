@@ -469,7 +469,7 @@
   var assertPointInLevel = (level, point, label) => {
     var _a;
     const [x, y] = point;
-    const height = (_a = level.height) != null ? _a : 800;
+    const height = (_a = level.height) != null ? _a : WORLD_HEIGHT;
     if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > level.width || y < 0 || y > height) {
       throw new Error(`${label} liegt au\xDFerhalb des Levels: ${level.id}`);
     }
@@ -489,9 +489,12 @@
       if (level.mode !== void 0 && level.mode !== "horizontal" && level.mode !== "vertical") {
         throw new Error(`Unbekannte Levelrichtung: ${level.id}`);
       }
-      const height = (_a = level.height) != null ? _a : 800;
+      const height = (_a = level.height) != null ? _a : WORLD_HEIGHT;
       if (!Number.isFinite(level.width) || level.width <= 0 || !Number.isFinite(height) || height <= 0) {
         throw new Error(`Ung\xFCltige Levelgr\xF6\xDFe: ${level.id}`);
+      }
+      if (height <= GROUND_HEIGHT) {
+        throw new Error(`Kein Spielraum oberhalb des Bodens: ${level.id}`);
       }
       if (!Number.isInteger(level.difficulty) || level.difficulty < 1 || level.difficulty > 5) {
         throw new Error(`Ung\xFCltiger Schwierigkeitsgrad: ${level.id}`);
@@ -1006,28 +1009,29 @@
 
   // src/level.js
   var createLevel = (levelId) => {
-    var _a, _b, _c, _d, _e;
+    var _a, _b, _c, _d;
     const definition = getLevelDefinition(levelId);
+    const height = (_a = definition.height) != null ? _a : WORLD_HEIGHT;
     return {
       id: definition.id,
       name: definition.name,
       width: definition.width,
-      height: (_a = definition.height) != null ? _a : 800,
+      height,
       mode: (_b = definition.mode) != null ? _b : "horizontal",
       spawn: { ...definition.spawn },
       theme: definition.theme,
       missions: definition.missions,
       player: new Player(definition.spawn, {
         worldWidth: definition.width,
-        groundY: ((_c = definition.height) != null ? _c : 800) - 40
+        groundY: height - GROUND_HEIGHT
       }),
       platforms: definition.platforms.map(
         ([x, y, type = "normal", options = {}]) => new Platform(x, y, type, options)
       ),
-      blockades: ((_d = definition.blockades) != null ? _d : []).map(([x, y]) => new Blockade(x, y)),
+      blockades: ((_c = definition.blockades) != null ? _c : []).map(([x, y]) => new Blockade(x, y)),
       flies: definition.flies.map(([x, y, type = "normal"]) => new Fly(x, y, type)),
       checkpoints: definition.checkpoints.map(([x, y, order]) => new CheckPoint(x, y, order)),
-      hazards: ((_e = definition.hazards) != null ? _e : []).map(
+      hazards: ((_d = definition.hazards) != null ? _d : []).map(
         ([x, y, type, options = {}]) => new Hazard(x, y, type, options)
       )
     };
@@ -1918,7 +1922,7 @@
     var _a, _b, _c;
     return [
       ["Route", level.mode === "vertical" ? "Vertikal" : "Horizontal"],
-      ["Gr\xF6\xDFe", `${level.width.toLocaleString("de-DE")} \xD7 ${((_a = level.height) != null ? _a : 800).toLocaleString("de-DE")}`],
+      ["Gr\xF6\xDFe", `${level.width.toLocaleString("de-DE")} \xD7 ${((_a = level.height) != null ? _a : WORLD_HEIGHT).toLocaleString("de-DE")}`],
       ["Fliegen", level.flies.length],
       ["Checkpoints", level.checkpoints.length],
       ["Gefahren", (_c = (_b = level.hazards) == null ? void 0 : _b.length) != null ? _c : 0]

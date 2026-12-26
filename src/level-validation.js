@@ -13,7 +13,7 @@ const validOptions = (options = {}, positive = [], nonnegative = []) =>
 
 const assertPointInLevel = (level, point, label) => {
   const [x, y] = point;
-  const height = level.height ?? 800;
+  const height = level.height ?? WORLD_HEIGHT;
   if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > level.width || y < 0 || y > height) {
     throw new Error(`${label} liegt außerhalb des Levels: ${level.id}`);
   }
@@ -33,7 +33,7 @@ export const validateLevelDefinitions = (levels) => {
     if (level.mode !== undefined && level.mode !== "horizontal" && level.mode !== "vertical") {
       throw new Error(`Unbekannte Levelrichtung: ${level.id}`);
     }
-    const height = level.height ?? 800;
+    const height = level.height ?? WORLD_HEIGHT;
     if (!Number.isFinite(level.width) || level.width <= 0 || !Number.isFinite(height) || height <= 0) {
       throw new Error(`Ungültige Levelgröße: ${level.id}`);
     }

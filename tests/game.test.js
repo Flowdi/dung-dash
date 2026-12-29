@@ -1433,6 +1433,12 @@ test("mission arrays cannot hide empty slots", () => {
   assert.throws(() => validateLevelDefinitions([{ ...level, missions }]), /Ungültige Missionen/);
 });
 
+test("count-based mission targets use whole numbers", () => {
+  const level = LEVELS[0];
+  const missions = [{ ...level.missions[0], type: "flies", target: 3.5 }, ...level.missions.slice(1)];
+  assert.throws(() => validateLevelDefinitions([{ ...level, missions }]), /Ungültige Missionen/);
+});
+
 test("level dimensions must be finite numbers", () => {
   for (const width of [Infinity, "800", 0]) {
     assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], width }]), /Ungültige Levelgröße/);

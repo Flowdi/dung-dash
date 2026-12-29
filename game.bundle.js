@@ -516,7 +516,7 @@
         throw new Error(`Ung\xFCltige Missionsbeschreibung: ${level.id}`);
       }
       if (missionIds.size !== level.missions.length || missionIds.has(void 0) || level.missions.some(
-        (mission) => typeof (mission == null ? void 0 : mission.id) !== "string" || !mission.id.trim() || !MISSION_TYPES.has(mission.type) || !Number.isFinite(mission.target) || mission.target <= 0
+        (mission) => typeof (mission == null ? void 0 : mission.id) !== "string" || !mission.id.trim() || !MISSION_TYPES.has(mission.type) || !Number.isFinite(mission.target) || mission.target <= 0 || mission.type !== "time" && !Number.isInteger(mission.target)
       )) {
         throw new Error(`Ung\xFCltige Missionen: ${level.id}`);
       }

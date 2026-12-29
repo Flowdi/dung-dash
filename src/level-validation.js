@@ -63,7 +63,8 @@ export const validateLevelDefinitions = (levels) => {
     }
     if (missionIds.size !== level.missions.length || missionIds.has(undefined) || level.missions.some((mission) =>
       typeof mission?.id !== "string" || !mission.id.trim() || !MISSION_TYPES.has(mission.type) ||
-      !Number.isFinite(mission.target) || mission.target <= 0
+      !Number.isFinite(mission.target) || mission.target <= 0 ||
+      (mission.type !== "time" && !Number.isInteger(mission.target))
     )) {
       throw new Error(`Ungültige Missionen: ${level.id}`);
     }

@@ -2017,6 +2017,7 @@
   // src/platform-preview.js
   var GROUPS = {
     normal: { label: "Fest", effect: "solide" },
+    "one-way": { label: "Einweg", effect: "von unten durchspringbar" },
     bounce: { label: "Sprung", effect: "katapultiert" },
     fragile: { label: "Br\xFCchig", effect: "kehrt zur\xFCck" },
     moving: { label: "Beweglich", effect: "f\xE4hrt eine Route" },

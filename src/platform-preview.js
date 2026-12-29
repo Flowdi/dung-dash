@@ -1,5 +1,6 @@
 const GROUPS = {
   normal: { label: "Fest", effect: "solide" },
+  "one-way": { label: "Einweg", effect: "von unten durchspringbar" },
   bounce: { label: "Sprung", effect: "katapultiert" },
   fragile: { label: "Brüchig", effect: "kehrt zurück" },
   moving: { label: "Beweglich", effect: "fährt eine Route" },

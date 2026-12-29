@@ -1446,6 +1446,11 @@ test("atlas crops require positive dimensions and nonnegative offsets", () => {
   }
 });
 
+test("one-way platforms have their own preview entry", () => {
+  assert.deepEqual(buildPlatformBreakdown([[0, 0, "one-way"]]),
+    [{ type: "one-way", count: 1, label: "Einweg", effect: "von unten durchspringbar" }]);
+});
+
 test("level dimensions must be finite numbers", () => {
   for (const width of [Infinity, "800", 0]) {
     assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], width }]), /Ungültige Levelgröße/);

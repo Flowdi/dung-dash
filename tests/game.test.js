@@ -1451,6 +1451,11 @@ test("one-way platforms have their own preview entry", () => {
     [{ type: "one-way", count: 1, label: "Einweg", effect: "von unten durchspringbar" }]);
 });
 
+test("fly previews ignore unrecognized types", () => {
+  assert.equal(buildFlyBreakdown([[0, 0, "constructor"], [0, 0, "gold"]])
+    .reduce((sum, entry) => sum + entry.count, 0), 1);
+});
+
 test("level dimensions must be finite numbers", () => {
   for (const width of [Infinity, "800", 0]) {
     assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], width }]), /Ungültige Levelgröße/);

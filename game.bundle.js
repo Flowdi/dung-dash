@@ -2005,7 +2005,7 @@
     flies.forEach((fly) => {
       var _a;
       const type = (_a = fly[2]) != null ? _a : "normal";
-      if (type in counts) counts[type] += 1;
+      if (Object.hasOwn(counts, type)) counts[type] += 1;
     });
     return [
       { type: "normal", label: "Normal", effect: "500 Punkte", count: counts.normal },

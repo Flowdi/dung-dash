@@ -1416,6 +1416,10 @@ test("campaign validation detects sparse level entries", () => {
   assert.throws(() => validateLevelDefinitions(Array(1)), /Ungültige Leveldefinition/);
 });
 
+test("level object lists reject sparse entries", () => {
+  assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], flies: Array(1) }]), /Objektliste/);
+});
+
 test("level dimensions must be finite numbers", () => {
   for (const width of [Infinity, "800", 0]) {
     assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], width }]), /Ungültige Levelgröße/);

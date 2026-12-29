@@ -71,7 +71,7 @@ export const validateLevelDefinitions = (levels) => {
       hazards: level.hazards ?? [],
     };
     for (const [group, entries] of Object.entries(groups)) {
-      if (!Array.isArray(entries) || entries.some((entry) => !Array.isArray(entry) || entry.length < 2)) {
+      if (!Array.isArray(entries) || Array.from(entries).some((entry) => !Array.isArray(entry) || entry.length < 2)) {
         throw new Error(`Ungültige Objektliste (${group}): ${level.id}`);
       }
     }

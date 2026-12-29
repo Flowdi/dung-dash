@@ -525,7 +525,7 @@
         hazards: (_e = level.hazards) != null ? _e : []
       };
       for (const [group, entries] of Object.entries(groups)) {
-        if (!Array.isArray(entries) || entries.some((entry) => !Array.isArray(entry) || entry.length < 2)) {
+        if (!Array.isArray(entries) || Array.from(entries).some((entry) => !Array.isArray(entry) || entry.length < 2)) {
           throw new Error(`Ung\xFCltige Objektliste (${group}): ${level.id}`);
         }
       }

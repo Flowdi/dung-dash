@@ -53,6 +53,14 @@ export const validateLevelDefinitions = (levels) => {
       typeof asset === "string" && asset.trim())) {
       throw new Error(`Unvollständiges Levelthema: ${level.id}`);
     }
+    for (const key of ["platformCrop", "toiletCrop"]) {
+      const crop = level.theme[key];
+      if (crop === undefined) continue;
+      if (!Array.isArray(crop) || crop.length !== 4 || Array.from(crop).some((value, index) =>
+        !Number.isFinite(value) || (index < 2 ? value < 0 : value <= 0))) {
+        throw new Error(`Ungültiger Grafikausschnitt (${key}): ${level.id}`);
+      }
+    }
     if (!Array.isArray(level.missions) || level.missions.length !== 3) {
       throw new Error(`Jedes Level benötigt drei Missionen: ${level.id}`);
     }

@@ -1439,6 +1439,13 @@ test("count-based mission targets use whole numbers", () => {
   assert.throws(() => validateLevelDefinitions([{ ...level, missions }]), /Ungültige Missionen/);
 });
 
+test("atlas crops require positive dimensions and nonnegative offsets", () => {
+  const level = LEVELS[0];
+  for (const platformCrop of [[0, 0, 0, 20], [-1, 0, 20, 20], [0, 0, 20]]) {
+    assert.throws(() => validateLevelDefinitions([{ ...level, theme: { ...level.theme, platformCrop } }]), /Grafikausschnitt/);
+  }
+});
+
 test("level dimensions must be finite numbers", () => {
   for (const width of [Infinity, "800", 0]) {
     assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], width }]), /Ungültige Levelgröße/);

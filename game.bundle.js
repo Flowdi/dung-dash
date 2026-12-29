@@ -508,6 +508,13 @@
       if (![(_b = level.theme) == null ? void 0 : _b.background, (_c = level.theme) == null ? void 0 : _c.atlas].every((asset) => typeof asset === "string" && asset.trim())) {
         throw new Error(`Unvollst\xE4ndiges Levelthema: ${level.id}`);
       }
+      for (const key of ["platformCrop", "toiletCrop"]) {
+        const crop = level.theme[key];
+        if (crop === void 0) continue;
+        if (!Array.isArray(crop) || crop.length !== 4 || Array.from(crop).some((value, index) => !Number.isFinite(value) || (index < 2 ? value < 0 : value <= 0))) {
+          throw new Error(`Ung\xFCltiger Grafikausschnitt (${key}): ${level.id}`);
+        }
+      }
       if (!Array.isArray(level.missions) || level.missions.length !== 3) {
         throw new Error(`Jedes Level ben\xF6tigt drei Missionen: ${level.id}`);
       }

@@ -1408,6 +1408,10 @@ test("level name must be readable when supplied", () => {
   assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], name: " " }]), /Levelname/);
 });
 
+test("level description must be readable when supplied", () => {
+  assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], description: " " }]), /Levelbeschreibung/);
+});
+
 test("level dimensions must be finite numbers", () => {
   for (const width of [Infinity, "800", 0]) {
     assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], width }]), /Ungültige Levelgröße/);

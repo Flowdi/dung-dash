@@ -486,6 +486,9 @@
         throw new Error(`Ung\xFCltige oder doppelte Level-ID: ${level.id}`);
       }
       ids.add(level.id);
+      if (level.description !== void 0 && (typeof level.description !== "string" || !level.description.trim())) {
+        throw new Error(`Ung\xFCltiger Levelbeschreibung: ${level.id}`);
+      }
       if (level.name !== void 0 && (typeof level.name !== "string" || !level.name.trim())) {
         throw new Error(`Ung\xFCltiger Levelname: ${level.id}`);
       }

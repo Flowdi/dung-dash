@@ -22,7 +22,7 @@ const assertPointInLevel = (level, point, label) => {
 export const validateLevelDefinitions = (levels) => {
   if (!Array.isArray(levels) || !levels.length) throw new Error("Die Kampagne benötigt mindestens ein Level.");
   const ids = new Set();
-  levels.forEach((level) => {
+  for (const level of levels) {
     if (!level || typeof level !== "object" || Array.isArray(level)) {
       throw new Error("Ungültige Leveldefinition.");
     }
@@ -30,6 +30,12 @@ export const validateLevelDefinitions = (levels) => {
       throw new Error(`Ungültige oder doppelte Level-ID: ${level.id}`);
     }
     ids.add(level.id);
+    if (level.description !== undefined && (typeof level.description !== "string" || !level.description.trim())) {
+      throw new Error(`Ungültiger Levelbeschreibung: ${level.id}`);
+    }
+    if (level.name !== undefined && (typeof level.name !== "string" || !level.name.trim())) {
+      throw new Error(`Ungültiger Levelname: ${level.id}`);
+    }
     if (level.mode !== undefined && level.mode !== "horizontal" && level.mode !== "vertical") {
       throw new Error(`Unbekannte Levelrichtung: ${level.id}`);
     }
@@ -47,13 +53,26 @@ export const validateLevelDefinitions = (levels) => {
       typeof asset === "string" && asset.trim())) {
       throw new Error(`Unvollständiges Levelthema: ${level.id}`);
     }
+    for (const key of ["platformCrop", "toiletCrop"]) {
+      const crop = level.theme[key];
+      if (crop === undefined) continue;
+      if (!Array.isArray(crop) || crop.length !== 4 || Array.from(crop).some((value, index) =>
+        !Number.isFinite(value) || (index < 2 ? value < 0 : value <= 0))) {
+        throw new Error(`Ungültiger Grafikausschnitt (${key}): ${level.id}`);
+      }
+    }
     if (!Array.isArray(level.missions) || level.missions.length !== 3) {
       throw new Error(`Jedes Level benötigt drei Missionen: ${level.id}`);
     }
-    const missionIds = new Set(level.missions.map((mission) => mission?.id));
-    if (missionIds.size !== level.missions.length || level.missions.some((mission) =>
+    const missionIds = new Set(Array.from(level.missions, (mission) => mission?.id));
+    if (level.missions.some((mission) => mission?.label !== undefined &&
+      (typeof mission.label !== "string" || !mission.label.trim()))) {
+      throw new Error(`Ungültige Missionsbeschreibung: ${level.id}`);
+    }
+    if (missionIds.size !== level.missions.length || missionIds.has(undefined) || level.missions.some((mission) =>
       typeof mission?.id !== "string" || !mission.id.trim() || !MISSION_TYPES.has(mission.type) ||
-      !Number.isFinite(mission.target) || mission.target <= 0
+      !Number.isFinite(mission.target) || mission.target <= 0 ||
+      (mission.type !== "time" && !Number.isInteger(mission.target))
     )) {
       throw new Error(`Ungültige Missionen: ${level.id}`);
     }
@@ -65,7 +84,7 @@ export const validateLevelDefinitions = (levels) => {
       hazards: level.hazards ?? [],
     };
     for (const [group, entries] of Object.entries(groups)) {
-      if (!Array.isArray(entries) || entries.some((entry) => !Array.isArray(entry) || entry.length < 2)) {
+      if (!Array.isArray(entries) || Array.from(entries).some((entry) => !Array.isArray(entry) || entry.length < 2)) {
         throw new Error(`Ungültige Objektliste (${group}): ${level.id}`);
       }
     }
@@ -116,6 +135,6 @@ export const validateLevelDefinitions = (levels) => {
     if (checkpointOrders.some((order, index) => order !== index + 1)) {
       throw new Error(`Checkpoint-Reihenfolge ist ungültig: ${level.id}`);
     }
-  });
+  }
   return levels;
 };

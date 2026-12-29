@@ -1404,6 +1404,58 @@ test("level height must leave room above the ground", () => {
   assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], height: 40 }]), /Kein Spielraum/);
 });
 
+test("level name must be readable when supplied", () => {
+  assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], name: " " }]), /Levelname/);
+});
+
+test("level description must be readable when supplied", () => {
+  assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], description: " " }]), /Levelbeschreibung/);
+});
+
+test("campaign validation detects sparse level entries", () => {
+  assert.throws(() => validateLevelDefinitions(Array(1)), /Ungültige Leveldefinition/);
+});
+
+test("level object lists reject sparse entries", () => {
+  assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], flies: Array(1) }]), /Objektliste/);
+});
+
+test("mission labels must be readable when supplied", () => {
+  const level = LEVELS[0];
+  const missions = [{ ...level.missions[0], label: "" }, ...level.missions.slice(1)];
+  assert.throws(() => validateLevelDefinitions([{ ...level, missions }]), /Missionsbeschreibung/);
+});
+
+test("mission arrays cannot hide empty slots", () => {
+  const level = LEVELS[0];
+  const missions = level.missions.slice(0, 2);
+  missions.length = 3;
+  assert.throws(() => validateLevelDefinitions([{ ...level, missions }]), /Ungültige Missionen/);
+});
+
+test("count-based mission targets use whole numbers", () => {
+  const level = LEVELS[0];
+  const missions = [{ ...level.missions[0], type: "flies", target: 3.5 }, ...level.missions.slice(1)];
+  assert.throws(() => validateLevelDefinitions([{ ...level, missions }]), /Ungültige Missionen/);
+});
+
+test("atlas crops require positive dimensions and nonnegative offsets", () => {
+  const level = LEVELS[0];
+  for (const platformCrop of [[0, 0, 0, 20], [-1, 0, 20, 20], [0, 0, 20]]) {
+    assert.throws(() => validateLevelDefinitions([{ ...level, theme: { ...level.theme, platformCrop } }]), /Grafikausschnitt/);
+  }
+});
+
+test("one-way platforms have their own preview entry", () => {
+  assert.deepEqual(buildPlatformBreakdown([[0, 0, "one-way"]]),
+    [{ type: "one-way", count: 1, label: "Einweg", effect: "von unten durchspringbar" }]);
+});
+
+test("fly previews ignore unrecognized types", () => {
+  assert.equal(buildFlyBreakdown([[0, 0, "constructor"], [0, 0, "gold"]])
+    .reduce((sum, entry) => sum + entry.count, 0), 1);
+});
+
 test("level dimensions must be finite numbers", () => {
   for (const width of [Infinity, "800", 0]) {
     assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], width }]), /Ungültige Levelgröße/);

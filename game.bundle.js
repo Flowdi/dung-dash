@@ -475,10 +475,10 @@
     }
   };
   var validateLevelDefinitions = (levels) => {
+    var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m;
     if (!Array.isArray(levels) || !levels.length) throw new Error("Die Kampagne ben\xF6tigt mindestens ein Level.");
     const ids = /* @__PURE__ */ new Set();
-    levels.forEach((level) => {
-      var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m;
+    for (const level of levels) {
       if (!level || typeof level !== "object" || Array.isArray(level)) {
         throw new Error("Ung\xFCltige Leveldefinition.");
       }
@@ -486,6 +486,12 @@
         throw new Error(`Ung\xFCltige oder doppelte Level-ID: ${level.id}`);
       }
       ids.add(level.id);
+      if (level.description !== void 0 && (typeof level.description !== "string" || !level.description.trim())) {
+        throw new Error(`Ung\xFCltiger Levelbeschreibung: ${level.id}`);
+      }
+      if (level.name !== void 0 && (typeof level.name !== "string" || !level.name.trim())) {
+        throw new Error(`Ung\xFCltiger Levelname: ${level.id}`);
+      }
       if (level.mode !== void 0 && level.mode !== "horizontal" && level.mode !== "vertical") {
         throw new Error(`Unbekannte Levelrichtung: ${level.id}`);
       }
@@ -502,12 +508,22 @@
       if (![(_b = level.theme) == null ? void 0 : _b.background, (_c = level.theme) == null ? void 0 : _c.atlas].every((asset) => typeof asset === "string" && asset.trim())) {
         throw new Error(`Unvollst\xE4ndiges Levelthema: ${level.id}`);
       }
+      for (const key of ["platformCrop", "toiletCrop"]) {
+        const crop = level.theme[key];
+        if (crop === void 0) continue;
+        if (!Array.isArray(crop) || crop.length !== 4 || Array.from(crop).some((value, index) => !Number.isFinite(value) || (index < 2 ? value < 0 : value <= 0))) {
+          throw new Error(`Ung\xFCltiger Grafikausschnitt (${key}): ${level.id}`);
+        }
+      }
       if (!Array.isArray(level.missions) || level.missions.length !== 3) {
         throw new Error(`Jedes Level ben\xF6tigt drei Missionen: ${level.id}`);
       }
-      const missionIds = new Set(level.missions.map((mission) => mission == null ? void 0 : mission.id));
-      if (missionIds.size !== level.missions.length || level.missions.some(
-        (mission) => typeof (mission == null ? void 0 : mission.id) !== "string" || !mission.id.trim() || !MISSION_TYPES.has(mission.type) || !Number.isFinite(mission.target) || mission.target <= 0
+      const missionIds = new Set(Array.from(level.missions, (mission) => mission == null ? void 0 : mission.id));
+      if (level.missions.some((mission) => (mission == null ? void 0 : mission.label) !== void 0 && (typeof mission.label !== "string" || !mission.label.trim()))) {
+        throw new Error(`Ung\xFCltige Missionsbeschreibung: ${level.id}`);
+      }
+      if (missionIds.size !== level.missions.length || missionIds.has(void 0) || level.missions.some(
+        (mission) => typeof (mission == null ? void 0 : mission.id) !== "string" || !mission.id.trim() || !MISSION_TYPES.has(mission.type) || !Number.isFinite(mission.target) || mission.target <= 0 || mission.type !== "time" && !Number.isInteger(mission.target)
       )) {
         throw new Error(`Ung\xFCltige Missionen: ${level.id}`);
       }
@@ -519,7 +535,7 @@
         hazards: (_e = level.hazards) != null ? _e : []
       };
       for (const [group, entries] of Object.entries(groups)) {
-        if (!Array.isArray(entries) || entries.some((entry) => !Array.isArray(entry) || entry.length < 2)) {
+        if (!Array.isArray(entries) || Array.from(entries).some((entry) => !Array.isArray(entry) || entry.length < 2)) {
           throw new Error(`Ung\xFCltige Objektliste (${group}): ${level.id}`);
         }
       }
@@ -567,7 +583,7 @@
       if (checkpointOrders.some((order, index) => order !== index + 1)) {
         throw new Error(`Checkpoint-Reihenfolge ist ung\xFCltig: ${level.id}`);
       }
-    });
+    }
     return levels;
   };
 
@@ -1989,7 +2005,7 @@
     flies.forEach((fly) => {
       var _a;
       const type = (_a = fly[2]) != null ? _a : "normal";
-      if (type in counts) counts[type] += 1;
+      if (Object.hasOwn(counts, type)) counts[type] += 1;
     });
     return [
       { type: "normal", label: "Normal", effect: "500 Punkte", count: counts.normal },
@@ -2001,6 +2017,7 @@
   // src/platform-preview.js
   var GROUPS = {
     normal: { label: "Fest", effect: "solide" },
+    "one-way": { label: "Einweg", effect: "von unten durchspringbar" },
     bounce: { label: "Sprung", effect: "katapultiert" },
     fragile: { label: "Br\xFCchig", effect: "kehrt zur\xFCck" },
     moving: { label: "Beweglich", effect: "f\xE4hrt eine Route" },

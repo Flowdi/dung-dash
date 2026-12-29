@@ -511,11 +511,11 @@
       if (!Array.isArray(level.missions) || level.missions.length !== 3) {
         throw new Error(`Jedes Level ben\xF6tigt drei Missionen: ${level.id}`);
       }
-      const missionIds = new Set(level.missions.map((mission) => mission == null ? void 0 : mission.id));
+      const missionIds = new Set(Array.from(level.missions, (mission) => mission == null ? void 0 : mission.id));
       if (level.missions.some((mission) => (mission == null ? void 0 : mission.label) !== void 0 && (typeof mission.label !== "string" || !mission.label.trim()))) {
         throw new Error(`Ung\xFCltige Missionsbeschreibung: ${level.id}`);
       }
-      if (missionIds.size !== level.missions.length || level.missions.some(
+      if (missionIds.size !== level.missions.length || missionIds.has(void 0) || level.missions.some(
         (mission) => typeof (mission == null ? void 0 : mission.id) !== "string" || !mission.id.trim() || !MISSION_TYPES.has(mission.type) || !Number.isFinite(mission.target) || mission.target <= 0
       )) {
         throw new Error(`Ung\xFCltige Missionen: ${level.id}`);

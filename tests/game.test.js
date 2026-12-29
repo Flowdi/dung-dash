@@ -1426,6 +1426,13 @@ test("mission labels must be readable when supplied", () => {
   assert.throws(() => validateLevelDefinitions([{ ...level, missions }]), /Missionsbeschreibung/);
 });
 
+test("mission arrays cannot hide empty slots", () => {
+  const level = LEVELS[0];
+  const missions = level.missions.slice(0, 2);
+  missions.length = 3;
+  assert.throws(() => validateLevelDefinitions([{ ...level, missions }]), /Ungültige Missionen/);
+});
+
 test("level dimensions must be finite numbers", () => {
   for (const width of [Infinity, "800", 0]) {
     assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], width }]), /Ungültige Levelgröße/);

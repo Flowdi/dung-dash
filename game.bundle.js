@@ -486,6 +486,9 @@
         throw new Error(`Ung\xFCltige oder doppelte Level-ID: ${level.id}`);
       }
       ids.add(level.id);
+      if (level.name !== void 0 && (typeof level.name !== "string" || !level.name.trim())) {
+        throw new Error(`Ung\xFCltiger Levelname: ${level.id}`);
+      }
       if (level.mode !== void 0 && level.mode !== "horizontal" && level.mode !== "vertical") {
         throw new Error(`Unbekannte Levelrichtung: ${level.id}`);
       }

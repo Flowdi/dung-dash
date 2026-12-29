@@ -1404,6 +1404,10 @@ test("level height must leave room above the ground", () => {
   assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], height: 40 }]), /Kein Spielraum/);
 });
 
+test("level name must be readable when supplied", () => {
+  assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], name: " " }]), /Levelname/);
+});
+
 test("level dimensions must be finite numbers", () => {
   for (const width of [Infinity, "800", 0]) {
     assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], width }]), /Ungültige Levelgröße/);

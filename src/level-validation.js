@@ -30,6 +30,9 @@ export const validateLevelDefinitions = (levels) => {
       throw new Error(`Ungültige oder doppelte Level-ID: ${level.id}`);
     }
     ids.add(level.id);
+    if (level.name !== undefined && (typeof level.name !== "string" || !level.name.trim())) {
+      throw new Error(`Ungültiger Levelname: ${level.id}`);
+    }
     if (level.mode !== undefined && level.mode !== "horizontal" && level.mode !== "vertical") {
       throw new Error(`Unbekannte Levelrichtung: ${level.id}`);
     }

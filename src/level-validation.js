@@ -22,7 +22,7 @@ const assertPointInLevel = (level, point, label) => {
 export const validateLevelDefinitions = (levels) => {
   if (!Array.isArray(levels) || !levels.length) throw new Error("Die Kampagne benötigt mindestens ein Level.");
   const ids = new Set();
-  levels.forEach((level) => {
+  for (const level of levels) {
     if (!level || typeof level !== "object" || Array.isArray(level)) {
       throw new Error("Ungültige Leveldefinition.");
     }
@@ -122,6 +122,6 @@ export const validateLevelDefinitions = (levels) => {
     if (checkpointOrders.some((order, index) => order !== index + 1)) {
       throw new Error(`Checkpoint-Reihenfolge ist ungültig: ${level.id}`);
     }
-  });
+  }
   return levels;
 };

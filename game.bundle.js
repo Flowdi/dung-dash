@@ -475,10 +475,10 @@
     }
   };
   var validateLevelDefinitions = (levels) => {
+    var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m;
     if (!Array.isArray(levels) || !levels.length) throw new Error("Die Kampagne ben\xF6tigt mindestens ein Level.");
     const ids = /* @__PURE__ */ new Set();
-    levels.forEach((level) => {
-      var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m;
+    for (const level of levels) {
       if (!level || typeof level !== "object" || Array.isArray(level)) {
         throw new Error("Ung\xFCltige Leveldefinition.");
       }
@@ -573,7 +573,7 @@
       if (checkpointOrders.some((order, index) => order !== index + 1)) {
         throw new Error(`Checkpoint-Reihenfolge ist ung\xFCltig: ${level.id}`);
       }
-    });
+    }
     return levels;
   };
 

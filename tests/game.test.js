@@ -1420,6 +1420,12 @@ test("level object lists reject sparse entries", () => {
   assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], flies: Array(1) }]), /Objektliste/);
 });
 
+test("mission labels must be readable when supplied", () => {
+  const level = LEVELS[0];
+  const missions = [{ ...level.missions[0], label: "" }, ...level.missions.slice(1)];
+  assert.throws(() => validateLevelDefinitions([{ ...level, missions }]), /Missionsbeschreibung/);
+});
+
 test("level dimensions must be finite numbers", () => {
   for (const width of [Infinity, "800", 0]) {
     assert.throws(() => validateLevelDefinitions([{ ...LEVELS[0], width }]), /Ungültige Levelgröße/);

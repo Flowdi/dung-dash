@@ -83,6 +83,11 @@ export const normalizeProgress = (saved) => {
     .map(([levelId, record]) => [levelId, {
       ...record,
       bestTime: savedTime(record.bestTime),
+      bestScore: savedTime(record.bestScore) === null ? null : savedCount(record.bestScore),
+      attempts: record.attempts == null ? 1 : savedCount(record.attempts),
+      bestCombo: savedCount(record.bestCombo),
+      bestFlies: savedCount(record.bestFlies),
+      flawlessRuns: savedCount(record.flawlessRuns),
       missions: [...new Set(asArray(record.missions).filter((id) => typeof id === "string"))],
     }]));
   const base = {

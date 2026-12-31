@@ -927,6 +927,12 @@ test("imported day streaks stay finite and preserve a valid current streak", () 
   assert.deepEqual([progress.bestActivityStreak, progress.currentDailyStreak, progress.bestDailyStreak], [4, 3, 3]);
 });
 
+test("saved per-level counters stay numeric when a new run is recorded", () => {
+  const progress = normalizeProgress({ levelRecords: { "bathroom-run": { attempts: "3", bestScore: "4200", bestCombo: "4" } } });
+  const record = progress.levelRecords["bathroom-run"];
+  assert.deepEqual([record.attempts, record.bestScore, record.bestCombo], [3, 4200, 4]);
+});
+
 test("malformed progress is normalized without leaking unknown ids", () => {
   const recovered = normalizeProgress({ achievements: {}, unlockedLevels: "unknown", totalRuns: 7 });
   assert.equal(recovered.totalRuns, 7);

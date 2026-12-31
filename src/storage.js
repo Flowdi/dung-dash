@@ -118,13 +118,13 @@ export const normalizeProgress = (saved) => {
   base.timeRecords = Math.max(0, Number(base.timeRecords) || 0);
   base.activeDays = Math.max(0, Number(base.activeDays) || 0);
   base.lastActiveDate = savedDate(source.lastActiveDate);
-  base.currentActivityStreak = Math.max(0, Number(base.currentActivityStreak) || 0);
-  base.bestActivityStreak = Math.max(base.currentActivityStreak, Number(base.bestActivityStreak) || 0);
+  base.currentActivityStreak = savedCount(base.currentActivityStreak);
+  base.bestActivityStreak = Math.max(base.currentActivityStreak, savedCount(base.bestActivityStreak));
   base.dailyCompletions = savedCount(base.dailyCompletions);
   base.lastDailyDate = savedDate(source.lastDailyDate);
   // Older saves know the last completed date, but not the length of its streak.
-  base.currentDailyStreak = Math.max(0, Number(source.currentDailyStreak ?? (base.lastDailyDate ? 1 : 0)) || 0);
-  base.bestDailyStreak = Math.max(base.currentDailyStreak, Number(base.bestDailyStreak) || 0);
+  base.currentDailyStreak = savedCount(source.currentDailyStreak ?? (base.lastDailyDate ? 1 : 0));
+  base.bestDailyStreak = Math.max(base.currentDailyStreak, savedCount(base.bestDailyStreak));
   base.perfectDailyCompletions = savedCount(base.perfectDailyCompletions);
   base.lastPerfectDailyDate = savedDate(source.lastPerfectDailyDate);
   base.bestDailyScore = savedCount(base.bestDailyScore);

@@ -922,6 +922,11 @@ test("daily records recover from invalid imported counters", () => {
   assert.deepEqual([progress.bestDailyScore, progress.dailyCompletions, progress.dailyScoreRecords], [0, 0, 2]);
 });
 
+test("imported day streaks stay finite and preserve a valid current streak", () => {
+  const progress = normalizeProgress({ currentActivityStreak: "4", bestActivityStreak: "Infinity", currentDailyStreak: "3.8" });
+  assert.deepEqual([progress.bestActivityStreak, progress.currentDailyStreak, progress.bestDailyStreak], [4, 3, 3]);
+});
+
 test("malformed progress is normalized without leaking unknown ids", () => {
   const recovered = normalizeProgress({ achievements: {}, unlockedLevels: "unknown", totalRuns: 7 });
   assert.equal(recovered.totalRuns, 7);

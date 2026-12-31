@@ -1470,8 +1470,12 @@
     const time = Number(value);
     return Number.isFinite(time) && time >= 0 ? time : null;
   };
+  var savedCount = (value) => {
+    var _a;
+    return Math.min(Number.MAX_SAFE_INTEGER, Math.floor((_a = savedTime(value)) != null ? _a : 0));
+  };
   var normalizeProgress = (saved) => {
-    var _a, _b, _c, _d, _e, _f, _g, _h;
+    var _a, _b, _c, _d, _e, _f, _g, _h, _i;
     const source = saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
     const levelRecords = Object.fromEntries(Object.entries((_a = source.levelRecords) != null ? _a : {}).filter(([levelId, record]) => LEVEL_ORDER.includes(levelId) && record && typeof record === "object" && !Array.isArray(record)).map(([levelId, record]) => [levelId, {
       ...record,
@@ -1495,15 +1499,16 @@
         ];
       }))
     };
-    base.totalRuns = Math.max(0, Number(base.totalRuns) || 0);
-    base.totalScore = Math.max(0, Number(base.totalScore) || 0);
-    base.totalFlies = Math.max(0, Number(base.totalFlies) || 0);
+    base.totalRuns = savedCount(base.totalRuns);
+    base.totalScore = savedCount(base.totalScore);
+    base.totalFlies = savedCount(base.totalFlies);
+    base.bestScore = savedCount(base.bestScore);
     base.specialFlies = {
       gold: Math.max(0, Number((_b = source.specialFlies) == null ? void 0 : _b.gold) || 0),
       time: Math.max(0, Number((_c = source.specialFlies) == null ? void 0 : _c.time) || 0)
     };
-    base.totalPlayTime = Math.max(0, Number(base.totalPlayTime) || 0);
-    base.totalFalls = Math.max(0, Number(base.totalFalls) || 0);
+    base.totalPlayTime = (_d = savedTime(base.totalPlayTime)) != null ? _d : 0;
+    base.totalFalls = savedCount(base.totalFalls);
     base.bestCombo = Math.max(0, Number(base.bestCombo) || 0);
     base.flawlessRuns = Math.max(0, Number(base.flawlessRuns) || 0);
     base.perfectRuns = Math.max(0, Number(base.perfectRuns) || 0);
@@ -1517,7 +1522,7 @@
     base.bestActivityStreak = Math.max(base.currentActivityStreak, Number(base.bestActivityStreak) || 0);
     base.dailyCompletions = Math.max(0, Number(base.dailyCompletions) || 0);
     base.lastDailyDate = savedDate(source.lastDailyDate);
-    base.currentDailyStreak = Math.max(0, Number((_d = source.currentDailyStreak) != null ? _d : base.lastDailyDate ? 1 : 0) || 0);
+    base.currentDailyStreak = Math.max(0, Number((_e = source.currentDailyStreak) != null ? _e : base.lastDailyDate ? 1 : 0) || 0);
     base.bestDailyStreak = Math.max(base.currentDailyStreak, Number(base.bestDailyStreak) || 0);
     base.perfectDailyCompletions = Math.max(0, Number(base.perfectDailyCompletions) || 0);
     base.lastPerfectDailyDate = savedDate(source.lastPerfectDailyDate);
@@ -1528,10 +1533,10 @@
     base.dailyTimeRecords = Math.max(0, Number(base.dailyTimeRecords) || 0);
     base.recentRuns = (Array.isArray(source.recentRuns) ? source.recentRuns : []).filter((run) => run && LEVEL_ORDER.includes(run.levelId)).slice(0, 5);
     base.preferences = {
-      reducedMotion: ((_e = source.preferences) == null ? void 0 : _e.reducedMotion) === true,
-      highContrast: ((_f = source.preferences) == null ? void 0 : _f.highContrast) === true,
-      largeHud: ((_g = source.preferences) == null ? void 0 : _g.largeHud) === true,
-      focusMode: ((_h = source.preferences) == null ? void 0 : _h.focusMode) === true
+      reducedMotion: ((_f = source.preferences) == null ? void 0 : _f.reducedMotion) === true,
+      highContrast: ((_g = source.preferences) == null ? void 0 : _g.highContrast) === true,
+      largeHud: ((_h = source.preferences) == null ? void 0 : _h.largeHud) === true,
+      focusMode: ((_i = source.preferences) == null ? void 0 : _i.focusMode) === true
     };
     base.unlockedLevels = migrateUnlockedLevels(base);
     base.selectedLevelId = base.unlockedLevels.includes(source.selectedLevelId) ? source.selectedLevelId : base.unlockedLevels[0];

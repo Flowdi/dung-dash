@@ -74,6 +74,8 @@ const savedTime = (value) => {
   return Number.isFinite(time) && time >= 0 ? time : null;
 };
 
+const savedCount = (value) => Math.min(Number.MAX_SAFE_INTEGER, Math.floor(savedTime(value) ?? 0));
+
 export const normalizeProgress = (saved) => {
   const source = saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
   const levelRecords = Object.fromEntries(Object.entries(source.levelRecords ?? {})
@@ -97,15 +99,16 @@ export const normalizeProgress = (saved) => {
       Math.max(0, Number(source.medals?.[medal]) || 0),
     ])),
   };
-  base.totalRuns = Math.max(0, Number(base.totalRuns) || 0);
-  base.totalScore = Math.max(0, Number(base.totalScore) || 0);
-  base.totalFlies = Math.max(0, Number(base.totalFlies) || 0);
+  base.totalRuns = savedCount(base.totalRuns);
+  base.totalScore = savedCount(base.totalScore);
+  base.totalFlies = savedCount(base.totalFlies);
+  base.bestScore = savedCount(base.bestScore);
   base.specialFlies = {
     gold: Math.max(0, Number(source.specialFlies?.gold) || 0),
     time: Math.max(0, Number(source.specialFlies?.time) || 0),
   };
-  base.totalPlayTime = Math.max(0, Number(base.totalPlayTime) || 0);
-  base.totalFalls = Math.max(0, Number(base.totalFalls) || 0);
+  base.totalPlayTime = savedTime(base.totalPlayTime) ?? 0;
+  base.totalFalls = savedCount(base.totalFalls);
   base.bestCombo = Math.max(0, Number(base.bestCombo) || 0);
   base.flawlessRuns = Math.max(0, Number(base.flawlessRuns) || 0);
   base.perfectRuns = Math.max(0, Number(base.perfectRuns) || 0);

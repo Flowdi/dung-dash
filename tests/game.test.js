@@ -906,6 +906,11 @@ test("the last unlocked level selection persists between sessions", () => {
   assert.equal(store.load().selectedLevelId, "sewer-shortcut");
 });
 
+test("saved career totals remain finite and numeric", () => {
+  const progress = normalizeProgress({ totalRuns: "7.5", totalPlayTime: "8.5", totalScore: "Infinity", bestScore: "20" });
+  assert.deepEqual([progress.totalRuns, progress.totalPlayTime, progress.totalScore, progress.bestScore], [7, 8.5, 0, 20]);
+});
+
 test("malformed progress is normalized without leaking unknown ids", () => {
   const recovered = normalizeProgress({ achievements: {}, unlockedLevels: "unknown", totalRuns: 7 });
   assert.equal(recovered.totalRuns, 7);

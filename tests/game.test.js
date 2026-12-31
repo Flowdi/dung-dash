@@ -933,6 +933,13 @@ test("saved per-level counters stay numeric when a new run is recorded", () => {
   assert.deepEqual([record.attempts, record.bestScore, record.bestCombo], [3, 4200, 4]);
 });
 
+test("saved split lists keep only usable checkpoint records", () => {
+  const progress = normalizeProgress({ levelRecords: { "bathroom-run": { bestSplits: [
+    null, { order: 0, elapsedSeconds: 9 }, { order: 1, elapsedSeconds: "12.5" },
+  ] } } });
+  assert.deepEqual(progress.levelRecords["bathroom-run"].bestSplits, [{ order: 1, elapsedSeconds: 12.5 }]);
+});
+
 test("malformed progress is normalized without leaking unknown ids", () => {
   const recovered = normalizeProgress({ achievements: {}, unlockedLevels: "unknown", totalRuns: 7 });
   assert.equal(recovered.totalRuns, 7);

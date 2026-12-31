@@ -1480,6 +1480,7 @@
     const levelRecords = Object.fromEntries(Object.entries((_a = source.levelRecords) != null ? _a : {}).filter(([levelId, record]) => LEVEL_ORDER.includes(levelId) && record && typeof record === "object" && !Array.isArray(record)).map(([levelId, record]) => [levelId, {
       ...record,
       bestTime: savedTime(record.bestTime),
+      bestSplits: asArray(record.bestSplits).filter((split) => Number.isInteger(split == null ? void 0 : split.order) && split.order > 0 && savedTime(split.elapsedSeconds) !== null).map((split) => ({ ...split, elapsedSeconds: savedTime(split.elapsedSeconds) })),
       bestScore: savedTime(record.bestScore) === null ? null : savedCount(record.bestScore),
       attempts: record.attempts == null ? 1 : savedCount(record.attempts),
       bestCombo: savedCount(record.bestCombo),

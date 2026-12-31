@@ -83,6 +83,9 @@ export const normalizeProgress = (saved) => {
     .map(([levelId, record]) => [levelId, {
       ...record,
       bestTime: savedTime(record.bestTime),
+      bestSplits: asArray(record.bestSplits).filter((split) =>
+        Number.isInteger(split?.order) && split.order > 0 && savedTime(split.elapsedSeconds) !== null)
+        .map((split) => ({ ...split, elapsedSeconds: savedTime(split.elapsedSeconds) })),
       bestScore: savedTime(record.bestScore) === null ? null : savedCount(record.bestScore),
       attempts: record.attempts == null ? 1 : savedCount(record.attempts),
       bestCombo: savedCount(record.bestCombo),

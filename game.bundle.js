@@ -1537,7 +1537,13 @@
     base.bestDailyTime = savedTime(source.bestDailyTime);
     base.dailyScoreRecords = savedCount(base.dailyScoreRecords);
     base.dailyTimeRecords = savedCount(base.dailyTimeRecords);
-    base.recentRuns = (Array.isArray(source.recentRuns) ? source.recentRuns : []).filter((run) => run && LEVEL_ORDER.includes(run.levelId)).slice(0, 5);
+    base.recentRuns = (Array.isArray(source.recentRuns) ? source.recentRuns : []).filter((run) => run && LEVEL_ORDER.includes(run.levelId)).slice(0, 5).map((run) => ({
+      ...run,
+      score: savedCount(run.score),
+      fliesCollected: savedCount(run.fliesCollected),
+      totalFlies: savedCount(run.totalFlies),
+      falls: savedCount(run.falls)
+    }));
     base.preferences = {
       reducedMotion: ((_f = source.preferences) == null ? void 0 : _f.reducedMotion) === true,
       highContrast: ((_g = source.preferences) == null ? void 0 : _g.highContrast) === true,

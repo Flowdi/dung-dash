@@ -142,7 +142,14 @@ export const normalizeProgress = (saved) => {
   base.dailyTimeRecords = savedCount(base.dailyTimeRecords);
   base.recentRuns = (Array.isArray(source.recentRuns) ? source.recentRuns : [])
     .filter((run) => run && LEVEL_ORDER.includes(run.levelId))
-    .slice(0, 5);
+    .slice(0, 5)
+    .map((run) => ({
+      ...run,
+      score: savedCount(run.score),
+      fliesCollected: savedCount(run.fliesCollected),
+      totalFlies: savedCount(run.totalFlies),
+      falls: savedCount(run.falls),
+    }));
   base.preferences = {
     reducedMotion: source.preferences?.reducedMotion === true,
     highContrast: source.preferences?.highContrast === true,

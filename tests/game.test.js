@@ -940,6 +940,11 @@ test("saved split lists keep only usable checkpoint records", () => {
   assert.deepEqual(progress.levelRecords["bathroom-run"].bestSplits, [{ order: 1, elapsedSeconds: 12.5 }]);
 });
 
+test("run history normalizes malformed score and collection values", () => {
+  const [run] = normalizeProgress({ recentRuns: [{ levelId: "bathroom-run", score: "900", fliesCollected: "3", falls: {} }] }).recentRuns;
+  assert.deepEqual([run.score, run.fliesCollected, run.falls], [900, 3, 0]);
+});
+
 test("malformed progress is normalized without leaking unknown ids", () => {
   const recovered = normalizeProgress({ achievements: {}, unlockedLevels: "unknown", totalRuns: 7 });
   assert.equal(recovered.totalRuns, 7);

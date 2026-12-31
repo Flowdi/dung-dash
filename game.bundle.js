@@ -1470,12 +1470,22 @@
     const time = Number(value);
     return Number.isFinite(time) && time >= 0 ? time : null;
   };
+  var savedCount = (value) => {
+    var _a;
+    return Math.min(Number.MAX_SAFE_INTEGER, Math.floor((_a = savedTime(value)) != null ? _a : 0));
+  };
   var normalizeProgress = (saved) => {
-    var _a, _b, _c, _d, _e, _f, _g, _h;
+    var _a, _b, _c, _d, _e, _f, _g, _h, _i;
     const source = saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
     const levelRecords = Object.fromEntries(Object.entries((_a = source.levelRecords) != null ? _a : {}).filter(([levelId, record]) => LEVEL_ORDER.includes(levelId) && record && typeof record === "object" && !Array.isArray(record)).map(([levelId, record]) => [levelId, {
       ...record,
       bestTime: savedTime(record.bestTime),
+      bestSplits: asArray(record.bestSplits).filter((split) => Number.isInteger(split == null ? void 0 : split.order) && split.order > 0 && savedTime(split.elapsedSeconds) !== null).map((split) => ({ ...split, elapsedSeconds: savedTime(split.elapsedSeconds) })),
+      bestScore: savedTime(record.bestScore) === null ? null : savedCount(record.bestScore),
+      attempts: record.attempts == null ? 1 : savedCount(record.attempts),
+      bestCombo: savedCount(record.bestCombo),
+      bestFlies: savedCount(record.bestFlies),
+      flawlessRuns: savedCount(record.flawlessRuns),
       missions: [...new Set(asArray(record.missions).filter((id) => typeof id === "string"))]
     }]));
     const base = {
@@ -1491,19 +1501,20 @@
         var _a2;
         return [
           medal,
-          Math.max(0, Number((_a2 = source.medals) == null ? void 0 : _a2[medal]) || 0)
+          savedCount((_a2 = source.medals) == null ? void 0 : _a2[medal])
         ];
       }))
     };
-    base.totalRuns = Math.max(0, Number(base.totalRuns) || 0);
-    base.totalScore = Math.max(0, Number(base.totalScore) || 0);
-    base.totalFlies = Math.max(0, Number(base.totalFlies) || 0);
+    base.totalRuns = savedCount(base.totalRuns);
+    base.totalScore = savedCount(base.totalScore);
+    base.totalFlies = savedCount(base.totalFlies);
+    base.bestScore = savedCount(base.bestScore);
     base.specialFlies = {
-      gold: Math.max(0, Number((_b = source.specialFlies) == null ? void 0 : _b.gold) || 0),
-      time: Math.max(0, Number((_c = source.specialFlies) == null ? void 0 : _c.time) || 0)
+      gold: savedCount((_b = source.specialFlies) == null ? void 0 : _b.gold),
+      time: savedCount((_c = source.specialFlies) == null ? void 0 : _c.time)
     };
-    base.totalPlayTime = Math.max(0, Number(base.totalPlayTime) || 0);
-    base.totalFalls = Math.max(0, Number(base.totalFalls) || 0);
+    base.totalPlayTime = (_d = savedTime(base.totalPlayTime)) != null ? _d : 0;
+    base.totalFalls = savedCount(base.totalFalls);
     base.bestCombo = Math.max(0, Number(base.bestCombo) || 0);
     base.flawlessRuns = Math.max(0, Number(base.flawlessRuns) || 0);
     base.perfectRuns = Math.max(0, Number(base.perfectRuns) || 0);
@@ -1513,25 +1524,34 @@
     base.timeRecords = Math.max(0, Number(base.timeRecords) || 0);
     base.activeDays = Math.max(0, Number(base.activeDays) || 0);
     base.lastActiveDate = savedDate(source.lastActiveDate);
-    base.currentActivityStreak = Math.max(0, Number(base.currentActivityStreak) || 0);
-    base.bestActivityStreak = Math.max(base.currentActivityStreak, Number(base.bestActivityStreak) || 0);
-    base.dailyCompletions = Math.max(0, Number(base.dailyCompletions) || 0);
+    base.currentActivityStreak = savedCount(base.currentActivityStreak);
+    base.bestActivityStreak = Math.max(base.currentActivityStreak, savedCount(base.bestActivityStreak));
+    base.dailyCompletions = savedCount(base.dailyCompletions);
     base.lastDailyDate = savedDate(source.lastDailyDate);
-    base.currentDailyStreak = Math.max(0, Number((_d = source.currentDailyStreak) != null ? _d : base.lastDailyDate ? 1 : 0) || 0);
-    base.bestDailyStreak = Math.max(base.currentDailyStreak, Number(base.bestDailyStreak) || 0);
-    base.perfectDailyCompletions = Math.max(0, Number(base.perfectDailyCompletions) || 0);
+    base.currentDailyStreak = savedCount((_e = source.currentDailyStreak) != null ? _e : base.lastDailyDate ? 1 : 0);
+    base.bestDailyStreak = Math.max(base.currentDailyStreak, savedCount(base.bestDailyStreak));
+    base.perfectDailyCompletions = savedCount(base.perfectDailyCompletions);
     base.lastPerfectDailyDate = savedDate(source.lastPerfectDailyDate);
-    base.bestDailyScore = Math.max(0, Number(base.bestDailyScore) || 0);
+    base.bestDailyScore = savedCount(base.bestDailyScore);
     base.bestTime = savedTime(source.bestTime);
     base.bestDailyTime = savedTime(source.bestDailyTime);
-    base.dailyScoreRecords = Math.max(0, Number(base.dailyScoreRecords) || 0);
-    base.dailyTimeRecords = Math.max(0, Number(base.dailyTimeRecords) || 0);
-    base.recentRuns = (Array.isArray(source.recentRuns) ? source.recentRuns : []).filter((run) => run && LEVEL_ORDER.includes(run.levelId)).slice(0, 5);
+    base.dailyScoreRecords = savedCount(base.dailyScoreRecords);
+    base.dailyTimeRecords = savedCount(base.dailyTimeRecords);
+    base.recentRuns = (Array.isArray(source.recentRuns) ? source.recentRuns : []).filter((run) => run && LEVEL_ORDER.includes(run.levelId)).slice(0, 5).map((run) => ({
+      ...run,
+      score: savedCount(run.score),
+      medal: ["Bronze", "Silber", "Gold"].includes(run.medal) ? run.medal : null,
+      daily: run.daily === true,
+      perfect: run.perfect === true,
+      fliesCollected: savedCount(run.fliesCollected),
+      totalFlies: savedCount(run.totalFlies),
+      falls: savedCount(run.falls)
+    }));
     base.preferences = {
-      reducedMotion: ((_e = source.preferences) == null ? void 0 : _e.reducedMotion) === true,
-      highContrast: ((_f = source.preferences) == null ? void 0 : _f.highContrast) === true,
-      largeHud: ((_g = source.preferences) == null ? void 0 : _g.largeHud) === true,
-      focusMode: ((_h = source.preferences) == null ? void 0 : _h.focusMode) === true
+      reducedMotion: ((_f = source.preferences) == null ? void 0 : _f.reducedMotion) === true,
+      highContrast: ((_g = source.preferences) == null ? void 0 : _g.highContrast) === true,
+      largeHud: ((_h = source.preferences) == null ? void 0 : _h.largeHud) === true,
+      focusMode: ((_i = source.preferences) == null ? void 0 : _i.focusMode) === true
     };
     base.unlockedLevels = migrateUnlockedLevels(base);
     base.selectedLevelId = base.unlockedLevels.includes(source.selectedLevelId) ? source.selectedLevelId : base.unlockedLevels[0];

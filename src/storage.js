@@ -74,6 +74,8 @@ const savedTime = (value) => {
   return Number.isFinite(time) && time >= 0 ? time : null;
 };
 
+const savedCount = (value) => Math.min(Number.MAX_SAFE_INTEGER, Math.floor(savedTime(value) ?? 0));
+
 export const normalizeProgress = (saved) => {
   const source = saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
   const levelRecords = Object.fromEntries(Object.entries(source.levelRecords ?? {})
@@ -81,6 +83,14 @@ export const normalizeProgress = (saved) => {
     .map(([levelId, record]) => [levelId, {
       ...record,
       bestTime: savedTime(record.bestTime),
+      bestSplits: asArray(record.bestSplits).filter((split) =>
+        Number.isInteger(split?.order) && split.order > 0 && savedTime(split.elapsedSeconds) !== null)
+        .map((split) => ({ ...split, elapsedSeconds: savedTime(split.elapsedSeconds) })),
+      bestScore: savedTime(record.bestScore) === null ? null : savedCount(record.bestScore),
+      attempts: record.attempts == null ? 1 : savedCount(record.attempts),
+      bestCombo: savedCount(record.bestCombo),
+      bestFlies: savedCount(record.bestFlies),
+      flawlessRuns: savedCount(record.flawlessRuns),
       missions: [...new Set(asArray(record.missions).filter((id) => typeof id === "string"))],
     }]));
   const base = {
@@ -94,18 +104,19 @@ export const normalizeProgress = (saved) => {
     ])],
     medals: Object.fromEntries(["Bronze", "Silber", "Gold"].map((medal) => [
       medal,
-      Math.max(0, Number(source.medals?.[medal]) || 0),
+      savedCount(source.medals?.[medal]),
     ])),
   };
-  base.totalRuns = Math.max(0, Number(base.totalRuns) || 0);
-  base.totalScore = Math.max(0, Number(base.totalScore) || 0);
-  base.totalFlies = Math.max(0, Number(base.totalFlies) || 0);
+  base.totalRuns = savedCount(base.totalRuns);
+  base.totalScore = savedCount(base.totalScore);
+  base.totalFlies = savedCount(base.totalFlies);
+  base.bestScore = savedCount(base.bestScore);
   base.specialFlies = {
-    gold: Math.max(0, Number(source.specialFlies?.gold) || 0),
-    time: Math.max(0, Number(source.specialFlies?.time) || 0),
+    gold: savedCount(source.specialFlies?.gold),
+    time: savedCount(source.specialFlies?.time),
   };
-  base.totalPlayTime = Math.max(0, Number(base.totalPlayTime) || 0);
-  base.totalFalls = Math.max(0, Number(base.totalFalls) || 0);
+  base.totalPlayTime = savedTime(base.totalPlayTime) ?? 0;
+  base.totalFalls = savedCount(base.totalFalls);
   base.bestCombo = Math.max(0, Number(base.bestCombo) || 0);
   base.flawlessRuns = Math.max(0, Number(base.flawlessRuns) || 0);
   base.perfectRuns = Math.max(0, Number(base.perfectRuns) || 0);
@@ -115,23 +126,33 @@ export const normalizeProgress = (saved) => {
   base.timeRecords = Math.max(0, Number(base.timeRecords) || 0);
   base.activeDays = Math.max(0, Number(base.activeDays) || 0);
   base.lastActiveDate = savedDate(source.lastActiveDate);
-  base.currentActivityStreak = Math.max(0, Number(base.currentActivityStreak) || 0);
-  base.bestActivityStreak = Math.max(base.currentActivityStreak, Number(base.bestActivityStreak) || 0);
-  base.dailyCompletions = Math.max(0, Number(base.dailyCompletions) || 0);
+  base.currentActivityStreak = savedCount(base.currentActivityStreak);
+  base.bestActivityStreak = Math.max(base.currentActivityStreak, savedCount(base.bestActivityStreak));
+  base.dailyCompletions = savedCount(base.dailyCompletions);
   base.lastDailyDate = savedDate(source.lastDailyDate);
   // Older saves know the last completed date, but not the length of its streak.
-  base.currentDailyStreak = Math.max(0, Number(source.currentDailyStreak ?? (base.lastDailyDate ? 1 : 0)) || 0);
-  base.bestDailyStreak = Math.max(base.currentDailyStreak, Number(base.bestDailyStreak) || 0);
-  base.perfectDailyCompletions = Math.max(0, Number(base.perfectDailyCompletions) || 0);
+  base.currentDailyStreak = savedCount(source.currentDailyStreak ?? (base.lastDailyDate ? 1 : 0));
+  base.bestDailyStreak = Math.max(base.currentDailyStreak, savedCount(base.bestDailyStreak));
+  base.perfectDailyCompletions = savedCount(base.perfectDailyCompletions);
   base.lastPerfectDailyDate = savedDate(source.lastPerfectDailyDate);
-  base.bestDailyScore = Math.max(0, Number(base.bestDailyScore) || 0);
+  base.bestDailyScore = savedCount(base.bestDailyScore);
   base.bestTime = savedTime(source.bestTime);
   base.bestDailyTime = savedTime(source.bestDailyTime);
-  base.dailyScoreRecords = Math.max(0, Number(base.dailyScoreRecords) || 0);
-  base.dailyTimeRecords = Math.max(0, Number(base.dailyTimeRecords) || 0);
+  base.dailyScoreRecords = savedCount(base.dailyScoreRecords);
+  base.dailyTimeRecords = savedCount(base.dailyTimeRecords);
   base.recentRuns = (Array.isArray(source.recentRuns) ? source.recentRuns : [])
     .filter((run) => run && LEVEL_ORDER.includes(run.levelId))
-    .slice(0, 5);
+    .slice(0, 5)
+    .map((run) => ({
+      ...run,
+      score: savedCount(run.score),
+      medal: ["Bronze", "Silber", "Gold"].includes(run.medal) ? run.medal : null,
+      daily: run.daily === true,
+      perfect: run.perfect === true,
+      fliesCollected: savedCount(run.fliesCollected),
+      totalFlies: savedCount(run.totalFlies),
+      falls: savedCount(run.falls),
+    }));
   base.preferences = {
     reducedMotion: source.preferences?.reducedMotion === true,
     highContrast: source.preferences?.highContrast === true,

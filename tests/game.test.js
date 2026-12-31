@@ -906,6 +906,50 @@ test("the last unlocked level selection persists between sessions", () => {
   assert.equal(store.load().selectedLevelId, "sewer-shortcut");
 });
 
+test("saved career totals remain finite and numeric", () => {
+  const progress = normalizeProgress({ totalRuns: "7.5", totalPlayTime: "8.5", totalScore: "Infinity", bestScore: "20" });
+  assert.deepEqual([progress.totalRuns, progress.totalPlayTime, progress.totalScore, progress.bestScore], [7, 8.5, 0, 20]);
+});
+
+test("medal and special fly counts reject nonnumeric data", () => {
+  const progress = normalizeProgress({ medals: { Gold: true }, specialFlies: { time: "2.5", gold: "Infinity" } });
+  assert.equal(progress.medals.Gold, 0);
+  assert.deepEqual(progress.specialFlies, { gold: 0, time: 2 });
+});
+
+test("daily records recover from invalid imported counters", () => {
+  const progress = normalizeProgress({ bestDailyScore: "Infinity", dailyCompletions: true, dailyScoreRecords: "2" });
+  assert.deepEqual([progress.bestDailyScore, progress.dailyCompletions, progress.dailyScoreRecords], [0, 0, 2]);
+});
+
+test("imported day streaks stay finite and preserve a valid current streak", () => {
+  const progress = normalizeProgress({ currentActivityStreak: "4", bestActivityStreak: "Infinity", currentDailyStreak: "3.8" });
+  assert.deepEqual([progress.bestActivityStreak, progress.currentDailyStreak, progress.bestDailyStreak], [4, 3, 3]);
+});
+
+test("saved per-level counters stay numeric when a new run is recorded", () => {
+  const progress = normalizeProgress({ levelRecords: { "bathroom-run": { attempts: "3", bestScore: "4200", bestCombo: "4" } } });
+  const record = progress.levelRecords["bathroom-run"];
+  assert.deepEqual([record.attempts, record.bestScore, record.bestCombo], [3, 4200, 4]);
+});
+
+test("saved split lists keep only usable checkpoint records", () => {
+  const progress = normalizeProgress({ levelRecords: { "bathroom-run": { bestSplits: [
+    null, { order: 0, elapsedSeconds: 9 }, { order: 1, elapsedSeconds: "12.5" },
+  ] } } });
+  assert.deepEqual(progress.levelRecords["bathroom-run"].bestSplits, [{ order: 1, elapsedSeconds: 12.5 }]);
+});
+
+test("run history normalizes malformed score and collection values", () => {
+  const [run] = normalizeProgress({ recentRuns: [{ levelId: "bathroom-run", score: "900", fliesCollected: "3", falls: {} }] }).recentRuns;
+  assert.deepEqual([run.score, run.fliesCollected, run.falls], [900, 3, 0]);
+});
+
+test("history labels require recognized medals and boolean flags", () => {
+  const [run] = normalizeProgress({ recentRuns: [{ levelId: "bathroom-run", medal: "Other", daily: "false", perfect: true }] }).recentRuns;
+  assert.deepEqual([run.medal, run.daily, run.perfect], [null, false, true]);
+});
+
 test("malformed progress is normalized without leaking unknown ids", () => {
   const recovered = normalizeProgress({ achievements: {}, unlockedLevels: "unknown", totalRuns: 7 });
   assert.equal(recovered.totalRuns, 7);

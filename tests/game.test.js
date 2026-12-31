@@ -917,6 +917,11 @@ test("medal and special fly counts reject nonnumeric data", () => {
   assert.deepEqual(progress.specialFlies, { gold: 0, time: 2 });
 });
 
+test("daily records recover from invalid imported counters", () => {
+  const progress = normalizeProgress({ bestDailyScore: "Infinity", dailyCompletions: true, dailyScoreRecords: "2" });
+  assert.deepEqual([progress.bestDailyScore, progress.dailyCompletions, progress.dailyScoreRecords], [0, 0, 2]);
+});
+
 test("malformed progress is normalized without leaking unknown ids", () => {
   const recovered = normalizeProgress({ achievements: {}, unlockedLevels: "unknown", totalRuns: 7 });
   assert.equal(recovered.totalRuns, 7);

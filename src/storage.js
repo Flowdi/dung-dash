@@ -120,18 +120,18 @@ export const normalizeProgress = (saved) => {
   base.lastActiveDate = savedDate(source.lastActiveDate);
   base.currentActivityStreak = Math.max(0, Number(base.currentActivityStreak) || 0);
   base.bestActivityStreak = Math.max(base.currentActivityStreak, Number(base.bestActivityStreak) || 0);
-  base.dailyCompletions = Math.max(0, Number(base.dailyCompletions) || 0);
+  base.dailyCompletions = savedCount(base.dailyCompletions);
   base.lastDailyDate = savedDate(source.lastDailyDate);
   // Older saves know the last completed date, but not the length of its streak.
   base.currentDailyStreak = Math.max(0, Number(source.currentDailyStreak ?? (base.lastDailyDate ? 1 : 0)) || 0);
   base.bestDailyStreak = Math.max(base.currentDailyStreak, Number(base.bestDailyStreak) || 0);
-  base.perfectDailyCompletions = Math.max(0, Number(base.perfectDailyCompletions) || 0);
+  base.perfectDailyCompletions = savedCount(base.perfectDailyCompletions);
   base.lastPerfectDailyDate = savedDate(source.lastPerfectDailyDate);
-  base.bestDailyScore = Math.max(0, Number(base.bestDailyScore) || 0);
+  base.bestDailyScore = savedCount(base.bestDailyScore);
   base.bestTime = savedTime(source.bestTime);
   base.bestDailyTime = savedTime(source.bestDailyTime);
-  base.dailyScoreRecords = Math.max(0, Number(base.dailyScoreRecords) || 0);
-  base.dailyTimeRecords = Math.max(0, Number(base.dailyTimeRecords) || 0);
+  base.dailyScoreRecords = savedCount(base.dailyScoreRecords);
+  base.dailyTimeRecords = savedCount(base.dailyTimeRecords);
   base.recentRuns = (Array.isArray(source.recentRuns) ? source.recentRuns : [])
     .filter((run) => run && LEVEL_ORDER.includes(run.levelId))
     .slice(0, 5);

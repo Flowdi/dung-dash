@@ -1540,6 +1540,9 @@
     base.recentRuns = (Array.isArray(source.recentRuns) ? source.recentRuns : []).filter((run) => run && LEVEL_ORDER.includes(run.levelId)).slice(0, 5).map((run) => ({
       ...run,
       score: savedCount(run.score),
+      medal: ["Bronze", "Silber", "Gold"].includes(run.medal) ? run.medal : null,
+      daily: run.daily === true,
+      perfect: run.perfect === true,
       fliesCollected: savedCount(run.fliesCollected),
       totalFlies: savedCount(run.totalFlies),
       falls: savedCount(run.falls)

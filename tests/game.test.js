@@ -945,6 +945,11 @@ test("run history normalizes malformed score and collection values", () => {
   assert.deepEqual([run.score, run.fliesCollected, run.falls], [900, 3, 0]);
 });
 
+test("history labels require recognized medals and boolean flags", () => {
+  const [run] = normalizeProgress({ recentRuns: [{ levelId: "bathroom-run", medal: "Other", daily: "false", perfect: true }] }).recentRuns;
+  assert.deepEqual([run.medal, run.daily, run.perfect], [null, false, true]);
+});
+
 test("malformed progress is normalized without leaking unknown ids", () => {
   const recovered = normalizeProgress({ achievements: {}, unlockedLevels: "unknown", totalRuns: 7 });
   assert.equal(recovered.totalRuns, 7);

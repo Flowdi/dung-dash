@@ -911,6 +911,12 @@ test("saved career totals remain finite and numeric", () => {
   assert.deepEqual([progress.totalRuns, progress.totalPlayTime, progress.totalScore, progress.bestScore], [7, 8.5, 0, 20]);
 });
 
+test("medal and special fly counts reject nonnumeric data", () => {
+  const progress = normalizeProgress({ medals: { Gold: true }, specialFlies: { time: "2.5", gold: "Infinity" } });
+  assert.equal(progress.medals.Gold, 0);
+  assert.deepEqual(progress.specialFlies, { gold: 0, time: 2 });
+});
+
 test("malformed progress is normalized without leaking unknown ids", () => {
   const recovered = normalizeProgress({ achievements: {}, unlockedLevels: "unknown", totalRuns: 7 });
   assert.equal(recovered.totalRuns, 7);

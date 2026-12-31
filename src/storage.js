@@ -96,7 +96,7 @@ export const normalizeProgress = (saved) => {
     ])],
     medals: Object.fromEntries(["Bronze", "Silber", "Gold"].map((medal) => [
       medal,
-      Math.max(0, Number(source.medals?.[medal]) || 0),
+      savedCount(source.medals?.[medal]),
     ])),
   };
   base.totalRuns = savedCount(base.totalRuns);
@@ -104,8 +104,8 @@ export const normalizeProgress = (saved) => {
   base.totalFlies = savedCount(base.totalFlies);
   base.bestScore = savedCount(base.bestScore);
   base.specialFlies = {
-    gold: Math.max(0, Number(source.specialFlies?.gold) || 0),
-    time: Math.max(0, Number(source.specialFlies?.time) || 0),
+    gold: savedCount(source.specialFlies?.gold),
+    time: savedCount(source.specialFlies?.time),
   };
   base.totalPlayTime = savedTime(base.totalPlayTime) ?? 0;
   base.totalFalls = savedCount(base.totalFalls);

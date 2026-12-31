@@ -1495,7 +1495,7 @@
         var _a2;
         return [
           medal,
-          Math.max(0, Number((_a2 = source.medals) == null ? void 0 : _a2[medal]) || 0)
+          savedCount((_a2 = source.medals) == null ? void 0 : _a2[medal])
         ];
       }))
     };
@@ -1504,8 +1504,8 @@
     base.totalFlies = savedCount(base.totalFlies);
     base.bestScore = savedCount(base.bestScore);
     base.specialFlies = {
-      gold: Math.max(0, Number((_b = source.specialFlies) == null ? void 0 : _b.gold) || 0),
-      time: Math.max(0, Number((_c = source.specialFlies) == null ? void 0 : _c.time) || 0)
+      gold: savedCount((_b = source.specialFlies) == null ? void 0 : _b.gold),
+      time: savedCount((_c = source.specialFlies) == null ? void 0 : _c.time)
     };
     base.totalPlayTime = (_d = savedTime(base.totalPlayTime)) != null ? _d : 0;
     base.totalFalls = savedCount(base.totalFalls);

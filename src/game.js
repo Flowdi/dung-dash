@@ -246,7 +246,8 @@ export class Game {
       const collection = record ? calculateBestCollection(record.bestFlies, definition.flies.length) : null;
       option.textContent = `${index + 1}. ${definition.name}` +
         ` · ${formatDifficulty(definition.difficulty)}` +
-        `${record ? ` · ${record.medal} · ${formatTime(record.bestTime)}` : ""}` +
+        `${record?.medal ? ` · ${record.medal}` : ""}` +
+        `${record?.bestTime != null ? ` · ${formatTime(record.bestTime)}` : ""}` +
         `${collection ? ` · ${collection.percent}% Fliegen` : ""}` +
         `${stars ? ` · ${stars}/${definition.missions.length} ★` : ""}${unlocked ? "" : " 🔒"}`;
       this.levelSelect.append(option);
@@ -452,7 +453,8 @@ export class Game {
         (recordBadges.length ? ` · 🏅 ${recordBadges.join(" + ")}` : "");
       const details = this.document.createElement("span");
       const flyTotal = run.totalFlies ? `/${run.totalFlies}` : "";
-      details.textContent = `${formatTime(run.elapsedSeconds)} · ${run.fliesCollected}${flyTotal} Fliegen · ${run.falls} Treffer`;
+      const time = run.elapsedSeconds == null ? "Zeit unbekannt" : formatTime(run.elapsedSeconds);
+      details.textContent = `${time} · ${run.fliesCollected}${flyTotal} Fliegen · ${run.falls} Treffer`;
       const replay = this.document.createElement("button");
       replay.type = "button";
       replay.textContent = "Level wiederholen";

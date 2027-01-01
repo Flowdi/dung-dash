@@ -1515,14 +1515,14 @@
     };
     base.totalPlayTime = (_d = savedTime(base.totalPlayTime)) != null ? _d : 0;
     base.totalFalls = savedCount(base.totalFalls);
-    base.bestCombo = Math.max(0, Number(base.bestCombo) || 0);
-    base.flawlessRuns = Math.max(0, Number(base.flawlessRuns) || 0);
-    base.perfectRuns = Math.max(0, Number(base.perfectRuns) || 0);
-    base.currentPerfectStreak = Math.max(0, Number(base.currentPerfectStreak) || 0);
-    base.bestPerfectStreak = Math.max(base.currentPerfectStreak, Number(base.bestPerfectStreak) || 0);
-    base.scoreRecords = Math.max(0, Number(base.scoreRecords) || 0);
-    base.timeRecords = Math.max(0, Number(base.timeRecords) || 0);
-    base.activeDays = Math.max(0, Number(base.activeDays) || 0);
+    base.bestCombo = savedCount(base.bestCombo);
+    base.flawlessRuns = savedCount(base.flawlessRuns);
+    base.perfectRuns = savedCount(base.perfectRuns);
+    base.currentPerfectStreak = savedCount(base.currentPerfectStreak);
+    base.bestPerfectStreak = Math.max(base.currentPerfectStreak, savedCount(base.bestPerfectStreak));
+    base.scoreRecords = savedCount(base.scoreRecords);
+    base.timeRecords = savedCount(base.timeRecords);
+    base.activeDays = savedCount(base.activeDays);
     base.lastActiveDate = savedDate(source.lastActiveDate);
     base.currentActivityStreak = savedCount(base.currentActivityStreak);
     base.bestActivityStreak = Math.max(base.currentActivityStreak, savedCount(base.bestActivityStreak));
@@ -1540,6 +1540,7 @@
     base.recentRuns = (Array.isArray(source.recentRuns) ? source.recentRuns : []).filter((run) => run && LEVEL_ORDER.includes(run.levelId)).slice(0, 5).map((run) => ({
       ...run,
       score: savedCount(run.score),
+      elapsedSeconds: savedTime(run.elapsedSeconds),
       medal: ["Bronze", "Silber", "Gold"].includes(run.medal) ? run.medal : null,
       daily: run.daily === true,
       perfect: run.perfect === true,
@@ -2500,7 +2501,7 @@
         option.disabled = !unlocked;
         const stars = countLevelMissionStars(definition.missions, record == null ? void 0 : record.missions);
         const collection = record ? calculateBestCollection(record.bestFlies, definition.flies.length) : null;
-        option.textContent = `${index + 1}. ${definition.name} \xB7 ${formatDifficulty(definition.difficulty)}${record ? ` \xB7 ${record.medal} \xB7 ${formatTime(record.bestTime)}` : ""}${collection ? ` \xB7 ${collection.percent}% Fliegen` : ""}${stars ? ` \xB7 ${stars}/${definition.missions.length} \u2605` : ""}${unlocked ? "" : " \u{1F512}"}`;
+        option.textContent = `${index + 1}. ${definition.name} \xB7 ${formatDifficulty(definition.difficulty)}${(record == null ? void 0 : record.medal) ? ` \xB7 ${record.medal}` : ""}${(record == null ? void 0 : record.bestTime) != null ? ` \xB7 ${formatTime(record.bestTime)}` : ""}${collection ? ` \xB7 ${collection.percent}% Fliegen` : ""}${stars ? ` \xB7 ${stars}/${definition.missions.length} \u2605` : ""}${unlocked ? "" : " \u{1F512}"}`;
         this.levelSelect.append(option);
       });
       if (![...this.levelSelect.options].some((option) => option.value === this.selectedLevelId && !option.disabled)) {
@@ -2701,7 +2702,8 @@
         score.textContent = `${run.daily ? "\u{1F4C5} Tageslevel \xB7 " : ""}${run.perfect ? "\u{1F3C6} Perfekt \xB7 " : ""}${(_c2 = run.medal) != null ? _c2 : "\u2013"} \xB7 ${run.score} Punkte` + (recordBadges.length ? ` \xB7 \u{1F3C5} ${recordBadges.join(" + ")}` : "");
         const details = this.document.createElement("span");
         const flyTotal = run.totalFlies ? `/${run.totalFlies}` : "";
-        details.textContent = `${formatTime(run.elapsedSeconds)} \xB7 ${run.fliesCollected}${flyTotal} Fliegen \xB7 ${run.falls} Treffer`;
+        const time = run.elapsedSeconds == null ? "Zeit unbekannt" : formatTime(run.elapsedSeconds);
+        details.textContent = `${time} \xB7 ${run.fliesCollected}${flyTotal} Fliegen \xB7 ${run.falls} Treffer`;
         const replay = this.document.createElement("button");
         replay.type = "button";
         replay.textContent = "Level wiederholen";

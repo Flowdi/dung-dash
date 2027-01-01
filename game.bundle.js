@@ -2500,7 +2500,7 @@
         option.disabled = !unlocked;
         const stars = countLevelMissionStars(definition.missions, record == null ? void 0 : record.missions);
         const collection = record ? calculateBestCollection(record.bestFlies, definition.flies.length) : null;
-        option.textContent = `${index + 1}. ${definition.name} \xB7 ${formatDifficulty(definition.difficulty)}${record ? ` \xB7 ${record.medal} \xB7 ${formatTime(record.bestTime)}` : ""}${collection ? ` \xB7 ${collection.percent}% Fliegen` : ""}${stars ? ` \xB7 ${stars}/${definition.missions.length} \u2605` : ""}${unlocked ? "" : " \u{1F512}"}`;
+        option.textContent = `${index + 1}. ${definition.name} \xB7 ${formatDifficulty(definition.difficulty)}${(record == null ? void 0 : record.medal) ? ` \xB7 ${record.medal}` : ""}${(record == null ? void 0 : record.bestTime) != null ? ` \xB7 ${formatTime(record.bestTime)}` : ""}${collection ? ` \xB7 ${collection.percent}% Fliegen` : ""}${stars ? ` \xB7 ${stars}/${definition.missions.length} \u2605` : ""}${unlocked ? "" : " \u{1F512}"}`;
         this.levelSelect.append(option);
       });
       if (![...this.levelSelect.options].some((option) => option.value === this.selectedLevelId && !option.disabled)) {

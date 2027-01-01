@@ -246,7 +246,8 @@ export class Game {
       const collection = record ? calculateBestCollection(record.bestFlies, definition.flies.length) : null;
       option.textContent = `${index + 1}. ${definition.name}` +
         ` · ${formatDifficulty(definition.difficulty)}` +
-        `${record ? ` · ${record.medal} · ${formatTime(record.bestTime)}` : ""}` +
+        `${record?.medal ? ` · ${record.medal}` : ""}` +
+        `${record?.bestTime != null ? ` · ${formatTime(record.bestTime)}` : ""}` +
         `${collection ? ` · ${collection.percent}% Fliegen` : ""}` +
         `${stars ? ` · ${stars}/${definition.missions.length} ★` : ""}${unlocked ? "" : " 🔒"}`;
       this.levelSelect.append(option);

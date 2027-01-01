@@ -941,6 +941,11 @@ test("saved split lists keep only usable checkpoint records", () => {
 });
 
 test("run history normalizes malformed score and collection values", () => {
+  const recovered = normalizeProgress({ recentRuns: [
+    { levelId: "bathroom-run", elapsedSeconds: "invalid" },
+    { levelId: "bathroom-run", elapsedSeconds: "0" },
+  ] });
+  assert.deepEqual(recovered.recentRuns.map(({ elapsedSeconds }) => elapsedSeconds), [null, 0]);
   const [run] = normalizeProgress({ recentRuns: [{ levelId: "bathroom-run", score: "900", fliesCollected: "3", falls: {} }] }).recentRuns;
   assert.deepEqual([run.score, run.fliesCollected, run.falls], [900, 3, 0]);
 });

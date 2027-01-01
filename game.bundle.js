@@ -1540,6 +1540,7 @@
     base.recentRuns = (Array.isArray(source.recentRuns) ? source.recentRuns : []).filter((run) => run && LEVEL_ORDER.includes(run.levelId)).slice(0, 5).map((run) => ({
       ...run,
       score: savedCount(run.score),
+      elapsedSeconds: savedTime(run.elapsedSeconds),
       medal: ["Bronze", "Silber", "Gold"].includes(run.medal) ? run.medal : null,
       daily: run.daily === true,
       perfect: run.perfect === true,
@@ -2701,7 +2702,8 @@
         score.textContent = `${run.daily ? "\u{1F4C5} Tageslevel \xB7 " : ""}${run.perfect ? "\u{1F3C6} Perfekt \xB7 " : ""}${(_c2 = run.medal) != null ? _c2 : "\u2013"} \xB7 ${run.score} Punkte` + (recordBadges.length ? ` \xB7 \u{1F3C5} ${recordBadges.join(" + ")}` : "");
         const details = this.document.createElement("span");
         const flyTotal = run.totalFlies ? `/${run.totalFlies}` : "";
-        details.textContent = `${formatTime(run.elapsedSeconds)} \xB7 ${run.fliesCollected}${flyTotal} Fliegen \xB7 ${run.falls} Treffer`;
+        const time = run.elapsedSeconds == null ? "Zeit unbekannt" : formatTime(run.elapsedSeconds);
+        details.textContent = `${time} \xB7 ${run.fliesCollected}${flyTotal} Fliegen \xB7 ${run.falls} Treffer`;
         const replay = this.document.createElement("button");
         replay.type = "button";
         replay.textContent = "Level wiederholen";

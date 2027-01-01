@@ -453,7 +453,8 @@ export class Game {
         (recordBadges.length ? ` · 🏅 ${recordBadges.join(" + ")}` : "");
       const details = this.document.createElement("span");
       const flyTotal = run.totalFlies ? `/${run.totalFlies}` : "";
-      details.textContent = `${formatTime(run.elapsedSeconds)} · ${run.fliesCollected}${flyTotal} Fliegen · ${run.falls} Treffer`;
+      const time = run.elapsedSeconds == null ? "Zeit unbekannt" : formatTime(run.elapsedSeconds);
+      details.textContent = `${time} · ${run.fliesCollected}${flyTotal} Fliegen · ${run.falls} Treffer`;
       const replay = this.document.createElement("button");
       replay.type = "button";
       replay.textContent = "Level wiederholen";

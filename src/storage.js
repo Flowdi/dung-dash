@@ -146,6 +146,7 @@ export const normalizeProgress = (saved) => {
     .map((run) => ({
       ...run,
       score: savedCount(run.score),
+      elapsedSeconds: savedTime(run.elapsedSeconds),
       medal: ["Bronze", "Silber", "Gold"].includes(run.medal) ? run.medal : null,
       daily: run.daily === true,
       perfect: run.perfect === true,

@@ -907,6 +907,8 @@ test("the last unlocked level selection persists between sessions", () => {
 });
 
 test("saved career totals remain finite and numeric", () => {
+  const counters = normalizeProgress({ bestCombo: "Infinity", currentPerfectStreak: "3.8", bestPerfectStreak: true });
+  assert.deepEqual([counters.bestCombo, counters.currentPerfectStreak, counters.bestPerfectStreak], [0, 3, 3]);
   const progress = normalizeProgress({ totalRuns: "7.5", totalPlayTime: "8.5", totalScore: "Infinity", bestScore: "20" });
   assert.deepEqual([progress.totalRuns, progress.totalPlayTime, progress.totalScore, progress.bestScore], [7, 8.5, 0, 20]);
 });

@@ -219,6 +219,8 @@ test("collection mastery clamps saved values and reports completion", () => {
 });
 
 test("medal guide translates scoring rules for the selected fly count", () => {
+  assert.deepEqual(buildMedalRequirements(0).slice(0, 2).map(({ requirement }) => requirement),
+    ["höchstens 75 Sekunden · keine Treffer", "höchstens 120 Sekunden"]);
   const requirements = buildMedalRequirements(11);
   assert.equal(requirements[0].requirement, "Alle 11 Fliegen · höchstens 75 Sekunden · keine Treffer");
   assert.equal(requirements[1].requirement, "Mindestens 9 Fliegen · höchstens 120 Sekunden");
@@ -330,6 +332,7 @@ test("pause summary captures the complete current run state", () => {
 });
 
 test("platform previews group related mechanics and omit absent types", () => {
+  assert.deepEqual(buildPlatformBreakdown([null, [0, 0, "moving-unknown"], [0, 0, "constructor"]]), []);
   assert.deepEqual(buildPlatformBreakdown([
     [0, 0], [1, 0, "bounce"], [2, 0, "moving-x"], [3, 0, "moving-y"],
     [4, 0, "conveyor-left"], [5, 0, "timed"],
@@ -353,6 +356,8 @@ test("run analysis summarizes collection, combo and clean play", () => {
 });
 
 test("fly previews count every collectible type and explain its effect", () => {
+  assert.deepEqual(buildFlyBreakdown([[0, 0, "gold"]]).map(({ type }) => type), ["gold"]);
+  assert.deepEqual(buildFlyBreakdown([]), []);
   assert.deepEqual(buildFlyBreakdown([
     [0, 0], [1, 0, "normal"], [2, 0, "gold"], [3, 0, "time"], [4, 0, "gold"],
   ]), [

@@ -2031,7 +2031,7 @@
       { type: "normal", label: "Normal", effect: "500 Punkte", count: counts.normal },
       { type: "gold", label: "Gold", effect: "dreifacher Wert", count: counts.gold },
       { type: "time", label: "Zeit", effect: "\u22125 Sekunden", count: counts.time }
-    ];
+    ].filter(({ count }) => count > 0);
   };
 
   // src/platform-preview.js
@@ -2045,13 +2045,17 @@
     conveyor: { label: "F\xF6rderband", effect: "schiebt seitlich" }
   };
   var groupType = (type = "normal") => {
-    if (type.startsWith("moving-")) return "moving";
-    if (type.startsWith("conveyor-")) return "conveyor";
-    return type in GROUPS ? type : "normal";
+    if (type === "moving-x" || type === "moving-y") return "moving";
+    if (type === "conveyor-left" || type === "conveyor-right") return "conveyor";
+    return Object.hasOwn(GROUPS, type) ? type : null;
   };
   var buildPlatformBreakdown = (platforms = []) => {
     const counts = Object.fromEntries(Object.keys(GROUPS).map((type) => [type, 0]));
-    platforms.forEach((platform) => counts[groupType(platform[2])] += 1);
+    platforms.forEach((platform) => {
+      if (!Array.isArray(platform)) return;
+      const type = groupType(platform[2]);
+      if (type) counts[type] += 1;
+    });
     return Object.entries(GROUPS).filter(([type]) => counts[type] > 0).map(([type, details]) => ({ type, count: counts[type], ...details }));
   };
 
@@ -2140,12 +2144,19 @@
     {
       medal: "Gold",
       icon: "\u{1F947}",
-      requirement: `Alle ${totalFlies} Fliegen \xB7 h\xF6chstens ${GOLD_TIME_LIMIT} Sekunden \xB7 keine Treffer`
+      requirement: [
+        totalFlies > 0 ? `Alle ${totalFlies} Fliegen` : null,
+        `h\xF6chstens ${GOLD_TIME_LIMIT} Sekunden`,
+        "keine Treffer"
+      ].filter(Boolean).join(" \xB7 ")
     },
     {
       medal: "Silber",
       icon: "\u{1F948}",
-      requirement: `Mindestens ${silverFlyTarget(totalFlies)} Fliegen \xB7 h\xF6chstens ${SILVER_TIME_LIMIT} Sekunden`
+      requirement: [
+        totalFlies > 0 ? `Mindestens ${silverFlyTarget(totalFlies)} Fliegen` : null,
+        `h\xF6chstens ${SILVER_TIME_LIMIT} Sekunden`
+      ].filter(Boolean).join(" \xB7 ")
     },
     {
       medal: "Bronze",

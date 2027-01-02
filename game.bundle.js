@@ -2045,13 +2045,17 @@
     conveyor: { label: "F\xF6rderband", effect: "schiebt seitlich" }
   };
   var groupType = (type = "normal") => {
-    if (type.startsWith("moving-")) return "moving";
-    if (type.startsWith("conveyor-")) return "conveyor";
-    return type in GROUPS ? type : "normal";
+    if (type === "moving-x" || type === "moving-y") return "moving";
+    if (type === "conveyor-left" || type === "conveyor-right") return "conveyor";
+    return Object.hasOwn(GROUPS, type) ? type : null;
   };
   var buildPlatformBreakdown = (platforms = []) => {
     const counts = Object.fromEntries(Object.keys(GROUPS).map((type) => [type, 0]));
-    platforms.forEach((platform) => counts[groupType(platform[2])] += 1);
+    platforms.forEach((platform) => {
+      if (!Array.isArray(platform)) return;
+      const type = groupType(platform[2]);
+      if (type) counts[type] += 1;
+    });
     return Object.entries(GROUPS).filter(([type]) => counts[type] > 0).map(([type, details]) => ({ type, count: counts[type], ...details }));
   };
 

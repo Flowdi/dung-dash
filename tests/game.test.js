@@ -330,6 +330,7 @@ test("pause summary captures the complete current run state", () => {
 });
 
 test("platform previews group related mechanics and omit absent types", () => {
+  assert.deepEqual(buildPlatformBreakdown([null, [0, 0, "moving-unknown"], [0, 0, "constructor"]]), []);
   assert.deepEqual(buildPlatformBreakdown([
     [0, 0], [1, 0, "bounce"], [2, 0, "moving-x"], [3, 0, "moving-y"],
     [4, 0, "conveyor-left"], [5, 0, "timed"],

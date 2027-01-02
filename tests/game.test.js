@@ -354,6 +354,8 @@ test("run analysis summarizes collection, combo and clean play", () => {
 });
 
 test("fly previews count every collectible type and explain its effect", () => {
+  assert.deepEqual(buildFlyBreakdown([[0, 0, "gold"]]).map(({ type }) => type), ["gold"]);
+  assert.deepEqual(buildFlyBreakdown([]), []);
   assert.deepEqual(buildFlyBreakdown([
     [0, 0], [1, 0, "normal"], [2, 0, "gold"], [3, 0, "time"], [4, 0, "gold"],
   ]), [

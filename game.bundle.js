@@ -2031,7 +2031,7 @@
       { type: "normal", label: "Normal", effect: "500 Punkte", count: counts.normal },
       { type: "gold", label: "Gold", effect: "dreifacher Wert", count: counts.gold },
       { type: "time", label: "Zeit", effect: "\u22125 Sekunden", count: counts.time }
-    ];
+    ].filter(({ count }) => count > 0);
   };
 
   // src/platform-preview.js

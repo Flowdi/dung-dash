@@ -2144,12 +2144,19 @@
     {
       medal: "Gold",
       icon: "\u{1F947}",
-      requirement: `Alle ${totalFlies} Fliegen \xB7 h\xF6chstens ${GOLD_TIME_LIMIT} Sekunden \xB7 keine Treffer`
+      requirement: [
+        totalFlies > 0 ? `Alle ${totalFlies} Fliegen` : null,
+        `h\xF6chstens ${GOLD_TIME_LIMIT} Sekunden`,
+        "keine Treffer"
+      ].filter(Boolean).join(" \xB7 ")
     },
     {
       medal: "Silber",
       icon: "\u{1F948}",
-      requirement: `Mindestens ${silverFlyTarget(totalFlies)} Fliegen \xB7 h\xF6chstens ${SILVER_TIME_LIMIT} Sekunden`
+      requirement: [
+        totalFlies > 0 ? `Mindestens ${silverFlyTarget(totalFlies)} Fliegen` : null,
+        `h\xF6chstens ${SILVER_TIME_LIMIT} Sekunden`
+      ].filter(Boolean).join(" \xB7 ")
     },
     {
       medal: "Bronze",

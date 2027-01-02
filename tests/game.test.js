@@ -219,6 +219,8 @@ test("collection mastery clamps saved values and reports completion", () => {
 });
 
 test("medal guide translates scoring rules for the selected fly count", () => {
+  assert.deepEqual(buildMedalRequirements(0).slice(0, 2).map(({ requirement }) => requirement),
+    ["höchstens 75 Sekunden · keine Treffer", "höchstens 120 Sekunden"]);
   const requirements = buildMedalRequirements(11);
   assert.equal(requirements[0].requirement, "Alle 11 Fliegen · höchstens 75 Sekunden · keine Treffer");
   assert.equal(requirements[1].requirement, "Mindestens 9 Fliegen · höchstens 120 Sekunden");

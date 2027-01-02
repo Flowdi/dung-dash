@@ -4,12 +4,14 @@ export const buildMedalRequirements = (totalFlies) => [
   {
     medal: "Gold",
     icon: "🥇",
-    requirement: `Alle ${totalFlies} Fliegen · höchstens ${GOLD_TIME_LIMIT} Sekunden · keine Treffer`,
+    requirement: [totalFlies > 0 ? `Alle ${totalFlies} Fliegen` : null,
+      `höchstens ${GOLD_TIME_LIMIT} Sekunden`, "keine Treffer"].filter(Boolean).join(" · "),
   },
   {
     medal: "Silber",
     icon: "🥈",
-    requirement: `Mindestens ${silverFlyTarget(totalFlies)} Fliegen · höchstens ${SILVER_TIME_LIMIT} Sekunden`,
+    requirement: [totalFlies > 0 ? `Mindestens ${silverFlyTarget(totalFlies)} Fliegen` : null,
+      `höchstens ${SILVER_TIME_LIMIT} Sekunden`].filter(Boolean).join(" · "),
   },
   {
     medal: "Bronze",
